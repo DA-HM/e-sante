@@ -1,0 +1,32 @@
+{
+  "compilerOptions": {
+    "module": "commonjs",
+    "declaration": true,
+    "removeComments": true,
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "allowSyntheticDefaultImports": true,
+    "target": "ES2020",
+    "sourceMap": true,
+    "outDir": "./dist",
+    "baseUrl": "./",
+    "incremental": true,
+    "skipLibCheck": true,
+    "strictNullChecks": false,
+    "noImplicitAny": false,
+    "strictBindCallApply": false,
+    "forceConsistentCasingInFileNames": false,
+    "noFallthroughCasesInSwitch": false,
+    "paths": {
+      "@e-sante/shared": ["../shared/src"],
+      "@e-sante/backend/database": ["./libs/database/src"],
+      "@e-sante/backend/security": ["./libs/security/src"],
+      "@e-sante/backend/validation": ["./libs/validation/src"],
+      "@e-sante/backend/messaging": ["./libs/messaging/src"],
+      "@e-sante/backend/nfc": ["./libs/nfc/src"],
+      "@e-sante/backend/file-storage": ["./libs/file-storage/src"],
+      "@e-sante/backend/notifications": ["./libs/notifications/src"],
+      "@e-sante/backend/common": ["./libs/common/src"]
+    }
+  }
+}
