@@ -4,18 +4,27 @@ services:
 
   # ================= BACKEND =================
   backend:
-    build: ./backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
     container_name: e-sante-backend
     ports:
       - "3000:3000"
     volumes:
       - ./backend:/app
+      - /app/node_modules
     command: npm run start:dev
     depends_on:
-      - postgres
-      - mongodb
-      - redis
-      - rabbitmq
+      postgres:
+        condition: service_healthy
+      mongodb:
+        condition: service_started
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - e-sante-network
     environment:
       NODE_ENV: development
 
@@ -29,45 +38,7 @@ services:
 
       RABBITMQ_URL: amqp://admin:rabbitmq_dev_password@rabbitmq:5672
 
-  # Backend API NestJS
-  backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile.dev
-    container_name: e-sante-backend
-    ports:
-      - "3000:3000"
-    environment:
-      NODE_ENV: development
-      PORT: 3000
-      DB_HOST: postgres
-      DB_PORT: 5432
-      DB_USERNAME: postgres
-      DB_PASSWORD: postgres_dev_password
-      DB_NAME: e_sante_dev
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
-      REDIS_PASSWORD: redis_dev_password
-      RABBITMQ_URL: amqp://admin:rabbitmq_dev_password@rabbitmq:5672
-      MINIO_ENDPOINT: minio
-      MINIO_PORT: 9000
-      MINIO_ACCESS_KEY: minioadmin
-      MINIO_SECRET_KEY: minio_dev_password
-      JWT_SECRET: dev_jwt_secret_key_change_in_production
-    volumes:
-      - ./backend:/app
-      - /app/node_modules
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
-    networks:
-      - e-sante-network
-
-  # Frontend Web Next.js
+  # ================= FRONTEND =================
   web:
     build:
       context: ./frontend-web
@@ -83,10 +54,8 @@ services:
     networks:
       - e-sante-network
 
-
-
-# ================= POSTGRES =================
-postgres:
+  # ================= POSTGRES =================
+  postgres:
     image: postgres:15-alpine
     container_name: e-sante-postgres
     restart: always
@@ -98,11 +67,16 @@ postgres:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-
-
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - e-sante-network
 
   # ================= MONGO =================
-mongodb:
+  mongodb:
     image: mongo:6
     container_name: e-sante-mongodb
     restart: always
@@ -113,11 +87,11 @@ mongodb:
       - "27017:27017"
     volumes:
       - mongo_data:/data/db
-
-
+    networks:
+      - e-sante-network
 
   # ================= REDIS =================
-redis:
+  redis:
     image: redis:7-alpine
     container_name: e-sante-redis
     restart: always
@@ -126,11 +100,16 @@ redis:
       - "6379:6379"
     volumes:
       - redis_data:/data
-
-
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - e-sante-network
 
   # ================= RABBITMQ =================
-rabbitmq:
+  rabbitmq:
     image: rabbitmq:3-management-alpine
     container_name: e-sante-rabbitmq
     restart: always
@@ -140,11 +119,16 @@ rabbitmq:
     ports:
       - "5672:5672"
       - "15672:15672"
-
-
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - e-sante-network
 
   # ================= MINIO =================
-minio:
+  minio:
     image: minio/minio
     container_name: e-sante-minio
     command: server /data --console-address ":9001"
@@ -156,6 +140,13 @@ minio:
       - "9001:9001"
     volumes:
       - minio_data:/data
+    networks:
+      - e-sante-network
+
+# ================= NETWORKS =================
+networks:
+  e-sante-network:
+    driver: bridge
 
 # ================= VOLUMES =================
 volumes:
