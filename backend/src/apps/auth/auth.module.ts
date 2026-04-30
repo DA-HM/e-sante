@@ -6,11 +6,11 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import { BullModule } from '@nestjs/bull';
 
 // Modules
-import { DatabaseModule } from '../../libs/database/database.module';
-import { SecurityModule } from '../../libs/security/security.module';
-import { ValidationModule } from '../../libs/validation/validation.module';
-import { MessagingModule } from '../../libs/messaging/messaging.module';
-import { NotificationsLibModule } from '../../libs/notifications-lib/notifications-lib.module';
+import { DatabaseModule } from '../../database/database.module';
+import { SecurityModule } from '../../security/security.module';
+import { ValidationModule } from '../../validation/validation.module';
+import { MessagingModule } from '../../messaging/messaging.module';
+import { NotificationsLibModule } from '../../notifications-lib/notifications-lib.module';
 
 // Controllers
 import { AuthController } from './controllers/auth.controller';

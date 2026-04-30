@@ -1,6 +1,8 @@
 'use client';
 
-import { useAuth } from '@/lib/hooks/useAuth';
+import { useEffect, useState } from 'react';
+import { useAuth } from '@/components/auth-provider';
+import { apiClient } from '@/lib/api';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -18,83 +20,94 @@ import {
   Shield,
 } from 'lucide-react';
 
+interface DashboardStats {
+  totalPatients: number;
+  newPatients: number;
+  appointmentsToday: number;
+  completedAppointments: number;
+  activePrescriptions: number;
+  pendingLabResults: number;
+  emergencyCases: number;
+  systemUptime: number;
+}
+
+interface Activity {
+  id: number;
+  type: string;
+  title: string;
+  description: string;
+  time: string;
+  icon: any;
+  color: string;
+}
+
+interface Appointment {
+  id: number;
+  patient: string;
+  time: string;
+  type: string;
+  status: string;
+}
+
 export default function DashboardPage() {
   const { user } = useAuth();
+  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [recentActivities, setRecentActivities] = useState<Activity[]>([]);
+  const [upcomingAppointments, setUpcomingAppointments] = useState<Appointment[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  // Données mockées pour le dashboard
-  const stats = {
-    totalPatients: 1247,
-    newPatients: 89,
-    appointmentsToday: 24,
-    completedAppointments: 18,
-    activePrescriptions: 156,
-    pendingLabResults: 12,
-    emergencyCases: 3,
-    systemUptime: 99.9,
-  };
+  useEffect(() => {
+    const fetchDashboardData = async () => {
+      try {
+        setLoading(true);
+        // Fetch stats from API
+        const statsData = await apiClient.get('/analytics/dashboard-stats');
+        setStats(statsData);
 
-  const recentActivities = [
-    {
-      id: 1,
-      type: 'appointment',
-      title: 'Nouveau rendez-vous',
-      description: 'Aminata Diallo - Consultation pédiatrique',
-      time: 'Il y a 5 minutes',
-      icon: Calendar,
-      color: 'text-blue-600',
-    },
-    {
-      id: 2,
-      type: 'prescription',
-      title: 'Prescription créée',
-      description: 'Dr. Moussa - Antibiotique pour Ibrahim',
-      time: 'Il y a 15 minutes',
-      icon: FileText,
-      color: 'text-green-600',
-    },
-    {
-      id: 3,
-      type: 'lab_result',
-      title: 'Résultat disponible',
-      description: 'Analyses sanguines de Fatima',
-      time: 'Il y a 1 heure',
-      icon: Activity,
-      color: 'text-purple-600',
-    },
-    {
-      id: 4,
-      type: 'emergency',
-      title: 'Alerte d\'urgence',
-      description: 'Patient en salle d\'urgence - Allergie sévère',
-      time: 'Il y a 2 heures',
-      icon: AlertTriangle,
-      color: 'text-red-600',
-    },
-  ];
+        // Fetch recent activities
+        const activitiesData = await apiClient.get('/analytics/recent-activities');
+        setRecentActivities(activitiesData || []);
 
-  const upcomingAppointments = [
-    {
-      id: 1,
-      patient: 'Aminata Diallo',
-      time: '09:00',
-      type: 'Consultation',
-      status: 'confirmed',
-    },
-    {
-      id: 2,
-      patient: 'Ibrahim Mahamane',
-      time: '10:30',
-      type: 'Suivi',
-      status: 'confirmed',
-    },
-    {
-      id: 3,
-      patient: 'Fatima Souley',
-      time: '14:00',
-      type: 'Urgence',
-      status: 'pending',
-    },
-  ];
+        // Fetch upcoming appointments
+        const appointmentsData = await apiClient.get('/appointments/today');
+        setUpcomingAppointments(appointmentsData || []);
+      } catch (err) {
+        setError('Erreur lors du chargement des données');
+        console.error('Dashboard fetch error:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDashboardData();
+  }, []);
+
+  if (loading) {
+    return <div className="p-6">Chargement...</div>;
+  }
+
+  if (error || !stats) {
+    return (
+      <div className="p-6">
+        <Card className="border-red-200 bg-red-50">
+          <CardHeader>
+            <CardTitle className="text-red-800">Erreur</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-red-700">{error || 'Données non disponibles'}</p>
+            <Button 
+              variant="outline" 
+              className="mt-3"
+              onClick={() => window.location.reload()}
+            >
+              Réessayer
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   const getWelcomeMessage = () => {
     const hour = new Date().getHours();

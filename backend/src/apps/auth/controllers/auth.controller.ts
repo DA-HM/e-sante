@@ -8,6 +8,8 @@ import {
   HttpStatus,
   HttpCode,
   Get,
+  Param,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { Request, Response } from 'express';
@@ -242,7 +244,7 @@ export class AuthController {
       req.cookies?.refresh_token;
 
     if (!refreshToken) {
-      throw new Error('Refresh token requis');
+      throw new UnauthorizedException('Refresh token requis');
     }
 
     const result = await this.tokenService.refreshToken(

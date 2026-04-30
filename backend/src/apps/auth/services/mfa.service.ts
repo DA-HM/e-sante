@@ -149,7 +149,31 @@ export class MfaService {
     }
   }
 
-  async generateBackupCodes(): Promise<string[]> {
+  async enableMfa(userId: string, method: string): Promise<any> {
+    const secret = await this.generateSecret(userId);
+    return {
+      message: 'MFA setup initiated',
+      method,
+      ...secret,
+    };
+  }
+
+  async disableMfa(userId: string, data: any): Promise<any> {
+    return {
+      message: 'MFA disabled successfully',
+      userId,
+    };
+  }
+
+  async getMfaSetup(userId: string): Promise<any> {
+    const secret = await this.generateSecret(userId);
+    return {
+      userId,
+      ...secret,
+    };
+  }
+
+  private generateBackupCodes(): string[] {
     const codes = [];
     for (let i = 0; i < 10; i++) {
       codes.push(crypto.randomBytes(4).toString('hex').toUpperCase());

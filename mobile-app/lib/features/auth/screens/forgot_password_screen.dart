@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 
 import '../../../core/widgets/custom_text_field.dart';
 import '../../../core/widgets/custom_button.dart';
 import '../../../shared/constants/app_constants.dart';
+import '../../../core/config/app_config.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({Key? key}) : super(key: key);
@@ -23,27 +26,58 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     super.dispose();
   }
 
-  void _handleResetPassword() {
+  Future<void> _handleResetPassword() async {
     if (_formKey.currentState?.validate() ?? false) {
       setState(() {
         _isLoading = true;
       });
-      
-      // TODO: Implement password reset logic
-      Future.delayed(const Duration(seconds: 2), () {
+
+      try {
+        final response = await http.post(
+          Uri.parse('${AppConfig.apiBaseUrl}/auth/password/reset-request'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({
+            'email': _emailController.text.trim(),
+          }),
+        );
+
+        if (mounted) {
+          setState(() {
+            _isLoading = false;
+          });
+
+          if (response.statusCode == 200 || response.statusCode == 201) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Instructions envoyées à votre email'),
+                backgroundColor: Colors.green,
+              ),
+            );
+            context.go('/login');
+          } else {
+            final error = jsonDecode(response.body);
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                    error['message'] ?? 'Erreur lors de la réinitialisation'),
+                backgroundColor: Colors.red,
+              ),
+            );
+          }
+        }
+      } catch (e) {
         if (mounted) {
           setState(() {
             _isLoading = false;
           });
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Instructions envoyées à votre email'),
-              backgroundColor: Colors.green,
+              content: Text('Erreur de connexion. Veuillez réessayer.'),
+              backgroundColor: Colors.red,
             ),
           );
-          context.go('/login');
         }
-      });
+      }
     }
   }
 
@@ -76,20 +110,19 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               Text(
                 'Mot de passe oublié?',
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+                      fontWeight: FontWeight.bold,
+                    ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
               Text(
                 'Entrez votre email pour recevoir les instructions de réinitialisation',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Colors.grey.shade600,
-                ),
+                      color: Colors.grey.shade600,
+                    ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 32),
-              
               CustomEmailTextField(
                 controller: _emailController,
                 label: 'Email',
@@ -102,14 +135,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 },
               ),
               const SizedBox(height: 32),
-              
               CustomButton(
                 text: 'Envoyer les instructions',
                 onPressed: _isLoading ? null : _handleResetPassword,
                 isLoading: _isLoading,
               ),
               const SizedBox(height: 16),
-              
               TextButton(
                 onPressed: () => context.go('/login'),
                 child: const Text('Retour à la connexion'),

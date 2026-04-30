@@ -3,10 +3,9 @@ import { ValidationPipe } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { ConfigService } from '@nestjs/config';
 import helmet from 'helmet';
-import { CompressionModule } from '@nestjs/compression';
-import { ThrottlerModule } from '@nestjs/throttler';
+import * as compression from 'compression';
 import { WINSTON_MODULE_NEST_PROVIDER } from 'nest-winston';
-import { Logger, ValidationPipe as NestValidationPipe } from '@nestjs/common';
+import { Logger } from '@nestjs/common';
 
 import { AppModule } from './app.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
@@ -43,7 +42,7 @@ async function bootstrap() {
   }));
 
   // Compression des réponses
-  app.use(CompressionModule.forRoot());
+  app.use(compression());
 
   // Configuration CORS
   app.enableCors({
@@ -65,22 +64,13 @@ async function bootstrap() {
 
   // Configuration des pipes globaux
   app.useGlobalPipes(
-    new NestValidationPipe({
+    new ValidationPipe({
       whitelist: true,
       forbidNonWhitelisted: true,
       transform: true,
       transformOptions: {
         enableImplicitConversion: true,
       },
-      validationError: {
-        target: false,
-        value: false,
-      },
-    }),
-    new ValidationPipe({
-      transform: true,
-      whitelist: true,
-      forbidNonWhitelisted: true,
     }),
   );
 
@@ -128,18 +118,6 @@ async function bootstrap() {
       .swagger-ui .info .title { color: #0ea5e9; }
     `,
   });
-
-  // Configuration du rate limiting
-  app.use(
-    ThrottlerModule.forRoot({
-      throttlers: [
-        {
-          ttl: 60000, // 1 minute
-          limit: 100, // 100 requêtes par minute
-        },
-      ],
-    }),
-  );
 
   // Configuration du préfixe global
   app.setGlobalPrefix('api');

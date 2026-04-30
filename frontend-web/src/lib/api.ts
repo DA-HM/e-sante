@@ -1,5 +1,3 @@
-import axios, { AxiosInstance, AxiosResponse } from 'axios';
-
 // Types de base pour l'API
 export interface ApiResponse<T = any> {
   success: boolean;
@@ -141,230 +139,237 @@ export interface AuthResponse {
   expiresIn: number;
 }
 
+declare const process: { env: { NEXT_PUBLIC_API_URL?: string } };
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+
+async function fetchWithAuth<T>(url: string, options: RequestInit = {}): Promise<T> {
+  const response = await fetch(`${API_BASE_URL}${url}`, {
+    ...options,
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+  if (response.status === 401) {
+    window.location.href = '/auth/login';
+    throw new Error('Session expirée');
+  }
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ message: 'Erreur réseau' }));
+    throw new Error(error.message || `Erreur HTTP ${response.status}`);
+  }
+
+  return response.json();
+}
+
 // Configuration de l'API client
 class ApiClient {
-  private client: AxiosInstance;
-
-  constructor() {
-    this.client = axios.create({
-      baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api',
-      timeout: 10000,
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
-
-    // Intercepteur pour ajouter le token d'authentification
-    this.client.interceptors.request.use(
-      (config) => {
-        const token = localStorage.getItem('token');
-        if (token) {
-          config.headers.Authorization = `Bearer ${token}`;
-        }
-        return config;
-      },
-      (error) => Promise.reject(error)
-    );
-
-    // Intercepteur pour gérer les erreurs
-    this.client.interceptors.response.use(
-      (response) => response,
-      (error) => {
-        if (error.response?.status === 401) {
-          // Token expiré, rediriger vers login
-          localStorage.removeItem('token');
-          window.location.href = '/login';
-        }
-        return Promise.reject(error);
-      }
-    );
-  }
 
   // Authentification
   async login(credentials: LoginCredentials): Promise<ApiResponse<AuthResponse>> {
-    const response = await this.client.post('/auth/login', credentials);
-    return response.data;
+    return fetchWithAuth('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify(credentials),
+    });
   }
 
   async register(data: RegisterData): Promise<ApiResponse<AuthResponse>> {
-    const response = await this.client.post('/auth/register', data);
-    return response.data;
-  }
-
-  async refreshToken(refreshToken: string): Promise<ApiResponse<AuthResponse>> {
-    const response = await this.client.post('/auth/refresh', { refreshToken });
-    return response.data;
+    return fetchWithAuth('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
   }
 
   async logout(): Promise<ApiResponse<null>> {
-    const response = await this.client.post('/auth/logout');
-    return response.data;
+    return fetchWithAuth('/auth/logout', {
+      method: 'POST',
+    });
   }
 
   async getCurrentUser(): Promise<ApiResponse<User>> {
-    const response = await this.client.get('/auth/me');
-    return response.data;
+    return fetchWithAuth('/auth/me');
   }
 
   // Patients
   async getPatients(page = 1, limit = 20): Promise<ApiResponse<PaginatedResponse<Patient>>> {
-    const response = await this.client.get(`/patients?page=${page}&limit=${limit}`);
-    return response.data;
+    return fetchWithAuth(`/patients?page=${page}&limit=${limit}`);
   }
 
   async getPatient(id: string): Promise<ApiResponse<Patient>> {
-    const response = await this.client.get(`/patients/${id}`);
-    return response.data;
+    return fetchWithAuth(`/patients/${id}`);
   }
 
   async createPatient(data: Partial<Patient>): Promise<ApiResponse<Patient>> {
-    const response = await this.client.post('/patients', data);
-    return response.data;
+    return fetchWithAuth('/patients', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
   }
 
   async updatePatient(id: string, data: Partial<Patient>): Promise<ApiResponse<Patient>> {
-    const response = await this.client.put(`/patients/${id}`, data);
-    return response.data;
+    return fetchWithAuth(`/patients/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
   }
 
   async deletePatient(id: string): Promise<ApiResponse<null>> {
-    const response = await this.client.delete(`/patients/${id}`);
-    return response.data;
+    return fetchWithAuth(`/patients/${id}`, {
+      method: 'DELETE',
+    });
   }
 
   // Rendez-vous
   async getAppointments(page = 1, limit = 20): Promise<ApiResponse<PaginatedResponse<Appointment>>> {
-    const response = await this.client.get(`/appointments?page=${page}&limit=${limit}`);
-    return response.data;
+    return fetchWithAuth(`/appointments?page=${page}&limit=${limit}`);
   }
 
   async getAppointment(id: string): Promise<ApiResponse<Appointment>> {
-    const response = await this.client.get(`/appointments/${id}`);
-    return response.data;
+    return fetchWithAuth(`/appointments/${id}`);
   }
 
   async createAppointment(data: Partial<Appointment>): Promise<ApiResponse<Appointment>> {
-    const response = await this.client.post('/appointments', data);
-    return response.data;
+    return fetchWithAuth('/appointments', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
   }
 
   async updateAppointment(id: string, data: Partial<Appointment>): Promise<ApiResponse<Appointment>> {
-    const response = await this.client.put(`/appointments/${id}`, data);
-    return response.data;
+    return fetchWithAuth(`/appointments/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
   }
 
   async cancelAppointment(id: string): Promise<ApiResponse<Appointment>> {
-    const response = await this.client.patch(`/appointments/${id}/cancel`);
-    return response.data;
+    return fetchWithAuth(`/appointments/${id}/cancel`, {
+      method: 'PATCH',
+    });
   }
 
   async confirmAppointment(id: string): Promise<ApiResponse<Appointment>> {
-    const response = await this.client.patch(`/appointments/${id}/confirm`);
-    return response.data;
+    return fetchWithAuth(`/appointments/${id}/confirm`, {
+      method: 'PATCH',
+    });
   }
 
   async completeAppointment(id: string): Promise<ApiResponse<Appointment>> {
-    const response = await this.client.patch(`/appointments/${id}/complete`);
-    return response.data;
+    return fetchWithAuth(`/appointments/${id}/complete`, {
+      method: 'PATCH',
+    });
   }
 
   // Prescriptions
   async getPrescriptions(page = 1, limit = 20): Promise<ApiResponse<PaginatedResponse<Prescription>>> {
-    const response = await this.client.get(`/prescriptions?page=${page}&limit=${limit}`);
-    return response.data;
+    return fetchWithAuth(`/prescriptions?page=${page}&limit=${limit}`);
   }
 
   async getPrescription(id: string): Promise<ApiResponse<Prescription>> {
-    const response = await this.client.get(`/prescriptions/${id}`);
-    return response.data;
+    return fetchWithAuth(`/prescriptions/${id}`);
   }
 
   async createPrescription(data: Partial<Prescription>): Promise<ApiResponse<Prescription>> {
-    const response = await this.client.post('/prescriptions', data);
-    return response.data;
+    return fetchWithAuth('/prescriptions', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
   }
 
   async updatePrescription(id: string, data: Partial<Prescription>): Promise<ApiResponse<Prescription>> {
-    const response = await this.client.put(`/prescriptions/${id}`, data);
-    return response.data;
+    return fetchWithAuth(`/prescriptions/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
   }
 
   async voidPrescription(id: string): Promise<ApiResponse<Prescription>> {
-    const response = await this.client.patch(`/prescriptions/${id}/void`);
-    return response.data;
+    return fetchWithAuth(`/prescriptions/${id}/void`, {
+      method: 'PATCH',
+    });
   }
 
   // Résultats de laboratoire
   async getLabResults(page = 1, limit = 20): Promise<ApiResponse<PaginatedResponse<LabResult>>> {
-    const response = await this.client.get(`/lab-results?page=${page}&limit=${limit}`);
-    return response.data;
+    return fetchWithAuth(`/lab-results?page=${page}&limit=${limit}`);
   }
 
   async getLabResult(id: string): Promise<ApiResponse<LabResult>> {
-    const response = await this.client.get(`/lab-results/${id}`);
-    return response.data;
+    return fetchWithAuth(`/lab-results/${id}`);
   }
 
   async createLabResult(data: Partial<LabResult>): Promise<ApiResponse<LabResult>> {
-    const response = await this.client.post('/lab-results', data);
-    return response.data;
+    return fetchWithAuth('/lab-results', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
   }
 
   async updateLabResult(id: string, data: Partial<LabResult>): Promise<ApiResponse<LabResult>> {
-    const response = await this.client.put(`/lab-results/${id}`, data);
-    return response.data;
+    return fetchWithAuth(`/lab-results/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
   }
 
   async reviewLabResult(id: string): Promise<ApiResponse<LabResult>> {
-    const response = await this.client.patch(`/lab-results/${id}/review`);
-    return response.data;
+    return fetchWithAuth(`/lab-results/${id}/review`, {
+      method: 'PATCH',
+    });
   }
 
   // Notifications
   async getNotifications(page = 1, limit = 50): Promise<ApiResponse<PaginatedResponse<Notification>>> {
-    const response = await this.client.get(`/notifications?page=${page}&limit=${limit}`);
-    return response.data;
+    return fetchWithAuth(`/notifications?page=${page}&limit=${limit}`);
   }
 
   async markNotificationAsRead(id: string): Promise<ApiResponse<Notification>> {
-    const response = await this.client.patch(`/notifications/${id}/read`);
-    return response.data;
+    return fetchWithAuth(`/notifications/${id}/read`, {
+      method: 'PATCH',
+    });
   }
 
   async markAllNotificationsAsRead(): Promise<ApiResponse<null>> {
-    const response = await this.client.patch('/notifications/read-all');
-    return response.data;
+    return fetchWithAuth('/notifications/read-all', {
+      method: 'PATCH',
+    });
   }
 
   async deleteNotification(id: string): Promise<ApiResponse<null>> {
-    const response = await this.client.delete(`/notifications/${id}`);
-    return response.data;
+    return fetchWithAuth(`/notifications/${id}`, {
+      method: 'DELETE',
+    });
   }
 
   // Utilisateurs
   async getUsers(page = 1, limit = 20): Promise<ApiResponse<PaginatedResponse<User>>> {
-    const response = await this.client.get(`/users?page=${page}&limit=${limit}`);
-    return response.data;
+    return fetchWithAuth(`/users?page=${page}&limit=${limit}`);
   }
 
   async getUser(id: string): Promise<ApiResponse<User>> {
-    const response = await this.client.get(`/users/${id}`);
-    return response.data;
+    return fetchWithAuth(`/users/${id}`);
   }
 
   async updateUser(id: string, data: Partial<User>): Promise<ApiResponse<User>> {
-    const response = await this.client.put(`/users/${id}`, data);
-    return response.data;
+    return fetchWithAuth(`/users/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
   }
 
   async deactivateUser(id: string): Promise<ApiResponse<User>> {
-    const response = await this.client.patch(`/users/${id}/deactivate`);
-    return response.data;
+    return fetchWithAuth(`/users/${id}/deactivate`, {
+      method: 'PATCH',
+    });
   }
 
   async activateUser(id: string): Promise<ApiResponse<User>> {
-    const response = await this.client.patch(`/users/${id}/activate`);
-    return response.data;
+    return fetchWithAuth(`/users/${id}/activate`, {
+      method: 'PATCH',
+    });
   }
 
   // Upload de fichiers
@@ -373,12 +378,18 @@ class ApiClient {
     formData.append('file', file);
     formData.append('type', type);
 
-    const response = await this.client.post('/upload', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
+    const response = await fetch(`${API_BASE_URL}/upload`, {
+      method: 'POST',
+      credentials: 'include',
+      body: formData,
     });
-    return response.data;
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ message: 'Erreur upload' }));
+      throw new Error(error.message);
+    }
+
+    return response.json();
   }
 
   // Statistiques et rapports
@@ -392,8 +403,7 @@ class ApiClient {
     recentPatients: Patient[];
     recentAppointments: Appointment[];
   }>> {
-    const response = await this.client.get('/dashboard/stats');
-    return response.data;
+    return fetchWithAuth('/dashboard/stats');
   }
 
   async getHealthStats(): Promise<ApiResponse<{
@@ -405,29 +415,22 @@ class ApiClient {
     patientGrowth: number[];
     appointmentTrends: number[];
   }>> {
-    const response = await this.client.get('/reports/health-stats');
-    return response.data;
+    return fetchWithAuth('/reports/health-stats');
   }
 
   // Recherche
   async searchPatients(query: string): Promise<ApiResponse<Patient[]>> {
-    const response = await this.client.get(`/patients/search?q=${encodeURIComponent(query)}`);
-    return response.data;
+    return fetchWithAuth(`/patients/search?q=${encodeURIComponent(query)}`);
   }
 
   async searchAppointments(query: string): Promise<ApiResponse<Appointment[]>> {
-    const response = await this.client.get(`/appointments/search?q=${encodeURIComponent(query)}`);
-    return response.data;
+    return fetchWithAuth(`/appointments/search?q=${encodeURIComponent(query)}`);
   }
 
   async searchPrescriptions(query: string): Promise<ApiResponse<Prescription[]>> {
-    const response = await this.client.get(`/prescriptions/search?q=${encodeURIComponent(query)}`);
-    return response.data;
+    return fetchWithAuth(`/prescriptions/search?q=${encodeURIComponent(query)}`);
   }
 }
 
 // Export de l'instance unique
 export const api = new ApiClient();
-
-// Export des types pour utilisation dans les composants
-export type { AxiosResponse };
