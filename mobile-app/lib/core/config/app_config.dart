@@ -123,6 +123,9 @@ class AppConfig {
     }
   }
 
+  // API Base URL with version
+  static String get apiBaseUrl => '$currentBaseUrl/api/$apiVersion';
+
   // Logging level
   static bool get enableDebugLogs =>
       isDebugMode || environment == 'development';
