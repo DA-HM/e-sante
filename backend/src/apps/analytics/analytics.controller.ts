@@ -38,6 +38,30 @@ export class AnalyticsController {
     return this.analyticsService.getEpidemiologyData();
   }
 
+  @Get('reports/health-centers')
+  @Roles(UserRole.SUPER_ADMIN, UserRole.ADMIN_CENTRE)
+  @ApiOperation({ summary: 'Get health center reports' })
+  @ApiResponse({ status: 200, description: 'Health center reports retrieved' })
+  async getHealthCenterReports(@Query() query: any) {
+    return this.analyticsService.getHealthCenterReports(query);
+  }
+
+  @Get('dashboard-stats')
+  @Roles(UserRole.SUPER_ADMIN, UserRole.ADMIN_CENTRE, UserRole.MEDICIN, UserRole.PHARMACIEN)
+  @ApiOperation({ summary: 'Get dashboard statistics' })
+  @ApiResponse({ status: 200, description: 'Dashboard statistics retrieved' })
+  async getDashboardStats() {
+    return this.analyticsService.getDashboardStats();
+  }
+
+  @Get('recent-activities')
+  @Roles(UserRole.SUPER_ADMIN, UserRole.ADMIN_CENTRE, UserRole.MEDICIN, UserRole.PHARMACIEN)
+  @ApiOperation({ summary: 'Get recent activities' })
+  @ApiResponse({ status: 200, description: 'Recent activities retrieved' })
+  async getRecentActivities(@Query('limit') limit: number = 10) {
+    return this.analyticsService.getRecentActivities(limit);
+  }
+
   @Post('reports')
   @ApiOperation({ summary: 'Générer un rapport' })
   @ApiResponse({ status: 201, description: 'Rapport généré' })

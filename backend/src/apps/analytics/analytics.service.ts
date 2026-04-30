@@ -9,8 +9,6 @@ export class AnalyticsService {
       appointmentsToday: 24,
       completedAppointments: 18,
       activePrescriptions: 156,
-      pendingLabResults: 12,
-      emergencyCases: 3,
       systemUptime: 99.9,
     };
   }
