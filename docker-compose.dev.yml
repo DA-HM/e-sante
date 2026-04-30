@@ -1,90 +1,151 @@
-version: '3.8'
+version: "3.8"
 
 services:
-  # Base de données PostgreSQL
-  postgres:
+
+  # ================= BACKEND =================
+  backend:
+    build: ./backend
+    container_name: e-sante-backend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./backend:/app
+    command: npm run start:dev
+    depends_on:
+      - postgres
+      - mongodb
+      - redis
+      - rabbitmq
+    environment:
+      NODE_ENV: development
+
+      DATABASE_URL: postgres://postgres:postgres_dev_password@postgres:5432/e_sante_dev
+
+      MONGO_URI: mongodb://admin:mongo_dev_password@mongodb:27017/e_sante_dev?authSource=admin
+
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: redis_dev_password
+
+      RABBITMQ_URL: amqp://admin:rabbitmq_dev_password@rabbitmq:5672
+
+  # Backend API NestJS
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    container_name: e-sante-backend
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres_dev_password
+      DB_NAME: e_sante_dev
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: redis_dev_password
+      RABBITMQ_URL: amqp://admin:rabbitmq_dev_password@rabbitmq:5672
+      MINIO_ENDPOINT: minio
+      MINIO_PORT: 9000
+      MINIO_ACCESS_KEY: minioadmin
+      MINIO_SECRET_KEY: minio_dev_password
+      JWT_SECRET: dev_jwt_secret_key_change_in_production
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - e-sante-network
+
+  # Frontend Web Next.js
+  web:
+    build:
+      context: ./frontend-web
+      dockerfile: Dockerfile
+    container_name: e-sante-web
+    ports:
+      - "3001:3000"
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_URL: http://localhost:3000
+    depends_on:
+      - backend
+    networks:
+      - e-sante-network
+
+
+
+# ================= POSTGRES =================
+postgres:
     image: postgres:15-alpine
     container_name: e-sante-postgres
+    restart: always
     environment:
       POSTGRES_DB: e_sante_dev
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres_dev_password
-      POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --lc-collate=C --lc-ctype=C"
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./backend/scripts/init-db.sql:/docker-entrypoint-initdb.d/init.sql
-    networks:
-      - e-sante-network
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
 
-  # MongoDB pour données non structurées
-  mongodb:
-    image: mongo:6.0
+
+
+  # ================= MONGO =================
+mongodb:
+    image: mongo:6
     container_name: e-sante-mongodb
+    restart: always
     environment:
       MONGO_INITDB_ROOT_USERNAME: admin
       MONGO_INITDB_ROOT_PASSWORD: mongo_dev_password
-      MONGO_INITDB_DATABASE: e_sante_dev
     ports:
       - "27017:27017"
     volumes:
-      - mongodb_data:/data/db
-      - ./backend/scripts/init-mongo.js:/docker-entrypoint-initdb.d/init-mongo.js
-    networks:
-      - e-sante-network
-    healthcheck:
-      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
+      - mongo_data:/data/db
 
-  # Redis pour cache et sessions
-  redis:
+
+
+  # ================= REDIS =================
+redis:
     image: redis:7-alpine
     container_name: e-sante-redis
-    command: redis-server --appendonly yes --requirepass redis_dev_password
+    restart: always
+    command: redis-server --requirepass redis_dev_password
     ports:
       - "6379:6379"
     volumes:
       - redis_data:/data
-    networks:
-      - e-sante-network
-    healthcheck:
-      test: ["CMD", "redis-cli", "--raw", "incr", "ping"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
 
-  # RabbitMQ pour messages asynchrones
-  rabbitmq:
+
+
+  # ================= RABBITMQ =================
+rabbitmq:
     image: rabbitmq:3-management-alpine
     container_name: e-sante-rabbitmq
+    restart: always
     environment:
       RABBITMQ_DEFAULT_USER: admin
       RABBITMQ_DEFAULT_PASS: rabbitmq_dev_password
-      RABBITMQ_DEFAULT_VHOST: e_sante_dev
     ports:
       - "5672:5672"
       - "15672:15672"
-    volumes:
-      - rabbitmq_data:/var/lib/rabbitmq
-    networks:
-      - e-sante-network
-    healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "ping"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
 
-  # MinIO pour stockage fichiers (S3 compatible)
-  minio:
-    image: minio/minio:latest
+
+
+  # ================= MINIO =================
+minio:
+    image: minio/minio
     container_name: e-sante-minio
     command: server /data --console-address ":9001"
     environment:
@@ -95,105 +156,10 @@ services:
       - "9001:9001"
     volumes:
       - minio_data:/data
-    networks:
-      - e-sante-network
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
 
-  # Elasticsearch pour logs et recherche
-  elasticsearch:
-    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
-    container_name: e-sante-elasticsearch
-    environment:
-      - discovery.type=single-node
-      - xpack.security.enabled=false
-      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
-    ports:
-      - "9200:9200"
-    volumes:
-      - elasticsearch_data:/usr/share/elasticsearch/data
-    networks:
-      - e-sante-network
-    healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:9200/_cluster/health || exit 1"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-
-  # Kibana pour visualisation logs
-  kibana:
-    image: docker.elastic.co/kibana/kibana:8.11.0
-    container_name: e-sante-kibana
-    environment:
-      ELASTICSEARCH_HOSTS: http://elasticsearch:9200
-    ports:
-      - "5601:5601"
-    depends_on:
-      elasticsearch:
-        condition: service_healthy
-    networks:
-      - e-sante-network
-
-  # Prometheus pour métriques
-  prometheus:
-    image: prom/prometheus:latest
-    container_name: e-sante-prometheus
-    command:
-      - '--config.file=/etc/prometheus/prometheus.yml'
-      - '--storage.tsdb.path=/prometheus'
-      - '--web.console.libraries=/etc/prometheus/console_libraries'
-      - '--web.console.templates=/etc/prometheus/consoles'
-      - '--storage.tsdb.retention.time=200h'
-      - '--web.enable-lifecycle'
-    ports:
-      - "9090:9090"
-    volumes:
-      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
-      - prometheus_data:/prometheus
-    networks:
-      - e-sante-network
-
-  # Grafana pour dashboards
-  grafana:
-    image: grafana/grafana:latest
-    container_name: e-sante-grafana
-    environment:
-      GF_SECURITY_ADMIN_PASSWORD: grafana_dev_password
-      GF_USERS_ALLOW_SIGN_UP: false
-    ports:
-      - "3001:3000"
-    volumes:
-      - grafana_data:/var/lib/grafana
-      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards
-      - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources
-    depends_on:
-      - prometheus
-    networks:
-      - e-sante-network
-
-  # MailHog pour développement emails
-  mailhog:
-    image: mailhog/mailhog:latest
-    container_name: e-sante-mailhog
-    ports:
-      - "1025:1025"  # SMTP
-      - "8025:8025"  # Web UI
-    networks:
-      - e-sante-network
-
+# ================= VOLUMES =================
 volumes:
   postgres_data:
-  mongodb_data:
+  mongo_data:
   redis_data:
-  rabbitmq_data:
   minio_data:
-  elasticsearch_data:
-  prometheus_data:
-  grafana_data:
-
-networks:
-  e-sante-network:
-    driver: bridge
