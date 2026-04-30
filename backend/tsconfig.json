@@ -6,6 +6,7 @@
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
     "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
     "target": "ES2020",
     "sourceMap": true,
     "outDir": "./dist",
@@ -17,16 +18,12 @@
     "strictBindCallApply": false,
     "forceConsistentCasingInFileNames": false,
     "noFallthroughCasesInSwitch": false,
+    "resolveJsonModule": true,
     "paths": {
-      "@e-sante/shared": ["../shared/src"],
-      "@e-sante/backend/database": ["./libs/database/src"],
-      "@e-sante/backend/security": ["./libs/security/src"],
-      "@e-sante/backend/validation": ["./libs/validation/src"],
-      "@e-sante/backend/messaging": ["./libs/messaging/src"],
-      "@e-sante/backend/nfc": ["./libs/nfc/src"],
-      "@e-sante/backend/file-storage": ["./libs/file-storage/src"],
-      "@e-sante/backend/notifications": ["./libs/notifications/src"],
-      "@e-sante/backend/common": ["./libs/common/src"]
+      "@e-sante/shared": ["../shared/src/index.ts"],
+      "@e-sante/backend/*": ["./src/*/index.ts"]
     }
-  }
+  },
+  "include": ["src/**/*", "../shared/src/**/*"],
+  "exclude": ["node_modules", "dist", "**/*.spec.ts", "**/*.test.ts"]
 }

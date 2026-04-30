@@ -8,9 +8,9 @@ import { Queue } from 'bull';
 import * as speakeasy from 'speakeasy';
 import * as crypto from 'crypto';
 
-import { User } from '../../libs/database/entities/user.entity';
+import { User } from '../../../database/entities/user.entity';
 import { UserRole } from '@e-sante/shared';
-import { UserService } from '../../libs/database/services/user.service';
+import { UserService } from '../../../database/services/user.service';
 import { TokenService } from './token.service';
 import { MfaService } from './mfa.service';
 import { EmailVerificationService } from './email-verification.service';

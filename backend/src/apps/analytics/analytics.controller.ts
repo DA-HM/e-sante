@@ -2,6 +2,8 @@ import { Controller, Get, Post, Body, UseGuards, Query } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { AnalyticsService } from './analytics.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { Roles } from '../auth/decorators/roles.decorator';
+import { UserRole } from '@e-sante/shared';
 
 @ApiTags('Analytics')
 @Controller('analytics')
@@ -9,13 +11,6 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 @ApiBearerAuth()
 export class AnalyticsController {
   constructor(private readonly analyticsService: AnalyticsService) {}
-
-  @Get('dashboard')
-  @ApiOperation({ summary: 'Statistiques tableau de bord' })
-  @ApiResponse({ status: 200, description: 'Statistiques récupérées' })
-  async getDashboardStats() {
-    return this.analyticsService.getDashboardStats();
-  }
 
   @Get('patients')
   @ApiOperation({ summary: 'Analytics patients' })
