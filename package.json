@@ -3,12 +3,6 @@
   "version": "1.0.0",
   "description": "Plateforme E-Santé Niger - Gestion Centralisée des Dossiers Médicaux",
   "private": true,
-  "workspaces": [
-    "frontend-web",
-    "mobile-app",
-    "backend",
-    "shared"
-  ],
   "scripts": {
     "install:all": "npm install && npm run install:frontend && npm run install:backend && npm run install:shared",
     "install:frontend": "cd frontend-web && npm install",

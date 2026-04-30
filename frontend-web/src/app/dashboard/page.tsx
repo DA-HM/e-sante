@@ -1,6 +1,6 @@
 'use client';
 
-import { useAuth } from '@/components/auth-provider';
+import { useAuth } from '@/lib/hooks/useAuth';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';

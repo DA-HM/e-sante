@@ -2,13 +2,13 @@ import { Injectable } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { ConfigService } from '@nestjs/config';
-import { UserService } from '../../libs/database/services/user.service';
+import { AuthService } from '../auth.service';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(
     private configService: ConfigService,
-    private userService: UserService,
+    private authService: AuthService,
   ) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
@@ -20,7 +20,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: any) {
-    const user = await this.userService.findByEmailWithPassword(payload.email);
+    const response = await this.authService.getProfile(payload.sub);
+    const user = response.data;
     
     if (!user) {
       throw new Error('Utilisateur non trouvé');
@@ -30,10 +31,6 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       throw new Error('Utilisateur désactivé');
     }
 
-    if (!user.emailVerified) {
-      throw new Error('Email non vérifié');
-    }
-
     // Retourner les informations de l'utilisateur pour le payload
     return {
       id: user.id,
@@ -41,8 +38,6 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       firstName: user.firstName,
       lastName: user.lastName,
       role: user.role,
-      mfaEnabled: user.mfaEnabled,
-      emailVerified: user.emailVerified,
       isActive: user.isActive,
       lastLoginAt: user.lastLoginAt,
     };
