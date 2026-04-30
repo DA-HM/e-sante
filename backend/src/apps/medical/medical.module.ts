@@ -44,6 +44,15 @@ import { UpdatePrescriptionDto } from './dto/update-prescription.dto';
 import { CreateMedicalRecordDto } from './dto/create-medical-record.dto';
 import { CreateVitalSignsDto } from './dto/create-vital-signs.dto';
 
+// Entités
+import { Patient } from '../../database/entities/patient.entity';
+import { Appointment } from '../../database/entities/appointment.entity';
+import { Prescription } from '../../database/entities/prescription.entity';
+import { MedicalHistory } from '../../database/entities/medical-history.entity';
+import { PatientAllergy } from '../../database/entities/patient-allergy.entity';
+import { LabResult } from '../../database/entities/lab-result.entity';
+import { VitalSigns } from '../../database/entities/vital-signs.entity';
+
 @Module({
   imports: [
     // Configuration
@@ -58,7 +67,13 @@ import { CreateVitalSignsDto } from './dto/create-vital-signs.dto';
     
     // TypeORM pour les entités médicales
     TypeOrmModule.forFeature([
-      // Les entités seront importées depuis le module database
+      Patient,
+      Appointment,
+      Prescription,
+      MedicalHistory,
+      PatientAllergy,
+      LabResult,
+      VitalSigns,
     ]),
     
     // Bull Queue pour le traitement asynchrone

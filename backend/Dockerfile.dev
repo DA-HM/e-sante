@@ -1,0 +1,21 @@
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Installation des dépendances natives
+RUN apk add --no-cache python3 make g++
+
+# Copie des fichiers de dépendances
+COPY package*.json ./
+
+# Installation de TOUTES les dépendances (dev + prod)
+RUN npm install
+
+# Copie du code source
+COPY . .
+
+# Exposition du port
+EXPOSE 3000
+
+# Commande de démarrage en mode dev
+CMD ["npm", "run", "start:dev"]

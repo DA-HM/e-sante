@@ -83,4 +83,30 @@ export class UserService {
       order: { createdAt: 'DESC' },
     });
   }
+
+  // Alias pour compatibilité
+  async findOne(id: string): Promise<User | null> {
+    return this.findById(id);
+  }
+
+  async validatePassword(user: User, password: string): Promise<boolean> {
+    // Import bcrypt pour comparer les mots de passe
+    const bcrypt = await import('bcrypt');
+    return bcrypt.compare(password, user.password);
+  }
+
+  async enableMfa(id: string): Promise<void> {
+    await this.toggleMfa(id, true);
+  }
+
+  async disableMfa(id: string): Promise<void> {
+    await this.toggleMfa(id, false);
+    await this.userRepository.update(id, { mfaSecret: null });
+  }
+
+  async changePassword(id: string, newPassword: string): Promise<void> {
+    const bcrypt = await import('bcrypt');
+    const hashedPassword = await bcrypt.hash(newPassword, 12);
+    await this.userRepository.update(id, { password: hashedPassword });
+  }
 }

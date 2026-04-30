@@ -93,7 +93,7 @@
     },
     {
       "name": "built_value",
-      "rootUri": "file:///C:/Users/Dell/AppData/Local/Pub/Cache/hosted/pub.dev/built_value-8.12.5",
+      "rootUri": "file:///C:/Users/Dell/AppData/Local/Pub/Cache/hosted/pub.dev/built_value-8.12.6",
       "packageUri": "lib/",
       "languageVersion": "3.0"
     },
@@ -675,7 +675,7 @@
     },
     {
       "name": "image_picker_android",
-      "rootUri": "file:///C:/Users/Dell/AppData/Local/Pub/Cache/hosted/pub.dev/image_picker_android-0.8.13+16",
+      "rootUri": "file:///C:/Users/Dell/AppData/Local/Pub/Cache/hosted/pub.dev/image_picker_android-0.8.13+17",
       "packageUri": "lib/",
       "languageVersion": "3.9"
     },

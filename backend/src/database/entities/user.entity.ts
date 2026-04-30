@@ -79,4 +79,17 @@ export class User {
 
   @UpdateDateColumn()
   updatedAt: Date;
+
+  // Getters pour compatibilité
+  get isActive(): boolean {
+    return this.status === UserStatus.ACTIVE;
+  }
+
+  get emailVerified(): boolean {
+    return this.isEmailVerified;
+  }
+
+  get phone(): string | undefined {
+    return this.phoneNumber;
+  }
 }

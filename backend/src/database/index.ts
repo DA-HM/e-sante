@@ -12,3 +12,4 @@ export * from './entities/medication.entity';
 export * from './entities/inventory.entity';
 export * from './entities/dispensing.entity';
 export * from './entities/drug-interaction.entity';
+export * from './entities/vital-signs.entity';
