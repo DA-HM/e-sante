@@ -1,4 +1,5 @@
 import axios, { AxiosInstance, AxiosResponse } from 'axios';
+import { getEnvVar } from '@/lib/env';
 
 // Types de base pour l'API
 export interface ApiResponse<T = any> {
@@ -145,35 +146,50 @@ export interface AuthResponse {
 class ApiClient {
   private client: AxiosInstance;
 
-  constructor() {
+  constructor(baseURL: string) {
     this.client = axios.create({
-      baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api',
+      baseURL,
       timeout: 10000,
       headers: {
         'Content-Type': 'application/json',
       },
     });
 
-    // Intercepteur pour ajouter le token d'authentification
+    // Intercepteur pour ajouter le token d'authentification (protégé pour SSR)
     this.client.interceptors.request.use(
       (config) => {
-        const token = localStorage.getItem('token');
-        if (token) {
-          config.headers.Authorization = `Bearer ${token}`;
+        try {
+          if (typeof window !== 'undefined') {
+            const token = localStorage.getItem('token');
+            if (token) {
+              config.headers = { ...(config.headers || {}), Authorization: `Bearer ${token}` } as any;
+            }
+          }
+        } catch (e) {
+          // eslint-disable-next-line no-console
+          console.warn('ApiClient: failed to read token from localStorage', e);
         }
         return config;
       },
       (error) => Promise.reject(error)
     );
 
-    // Intercepteur pour gérer les erreurs
+    // Intercepteur pour gérer les erreurs (protégé pour SSR)
     this.client.interceptors.response.use(
       (response) => response,
       (error) => {
-        if (error.response?.status === 401) {
-          // Token expiré, rediriger vers login
-          localStorage.removeItem('token');
-          window.location.href = '/login';
+        try {
+          const status = error?.response?.status;
+          if (status === 401 && typeof window !== 'undefined') {
+            try {
+              localStorage.removeItem('token');
+            } catch (e) {
+              // ignore
+            }
+            window.location.href = '/auth/login';
+          }
+        } catch (e) {
+          // ignore any interceptor errors
         }
         return Promise.reject(error);
       }
@@ -426,8 +442,19 @@ class ApiClient {
   }
 }
 
-// Export de l'instance unique
-export const api = new ApiClient();
+// Factory / singleton - no SSR side effects at module import
+let _apiInstance: ApiClient | null = null;
+
+export function getApi(): ApiClient {
+  if (_apiInstance) return _apiInstance;
+
+  const base = getEnvVar('NEXT_PUBLIC_API_URL', 'http://localhost:3001/api');
+  _apiInstance = new ApiClient(base);
+  return _apiInstance;
+}
+
+// Export a client instance only on the client to avoid SSR side-effects
+export const api = typeof window !== 'undefined' ? getApi() : null;
 
 // Export des types pour utilisation dans les composants
 export type { AxiosResponse };
