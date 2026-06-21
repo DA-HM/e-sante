@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../shared/constants/app_constants.dart';
 
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({Key? key}) : super(key: key);
+  const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -35,11 +35,7 @@ class ProfileScreen extends StatelessWidget {
                   const CircleAvatar(
                     radius: 50,
                     backgroundColor: Colors.blue,
-                    child: Icon(
-                      Icons.person,
-                      size: 50,
-                      color: Colors.white,
-                    ),
+                    child: Icon(Icons.person, size: 50, color: Colors.white),
                   ),
                   const SizedBox(height: 16),
                   Text(
@@ -59,7 +55,7 @@ class ProfileScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-            
+
             // Profile Options
             Container(
               decoration: BoxDecoration(
@@ -111,7 +107,8 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildOption(BuildContext context, {
+  Widget _buildOption(
+    BuildContext context, {
     required IconData icon,
     required String title,
     required VoidCallback onTap,

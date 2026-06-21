@@ -288,7 +288,7 @@ class ApiService {
   Future<bool> isConnected() async {
     try {
       final connectivityResult = await Connectivity().checkConnectivity();
-      return connectivityResult != ConnectivityResult.none;
+      return !connectivityResult.contains(ConnectivityResult.none);
     } catch (e) {
       Logger.error('Failed to check connectivity: $e');
       return false;
@@ -397,7 +397,7 @@ class ApiResponse<T> {
     this.statusCode,
   });
 
-  factory ApiResponse.success(T data) {
+  factory ApiResponse.success(T? data) {
     return ApiResponse._(success: true, data: data);
   }
 
@@ -422,31 +422,29 @@ class _AuthInterceptor extends Interceptor {
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    super.onRequest(options, handler);
-    
-    // Add auth token if available
     _storageService.getAuthToken().then((token) {
       if (token != null) {
         options.headers['Authorization'] = 'Bearer $token';
       }
+      handler.next(options);
+    }).catchError((Object error) {
+      Logger.warning('Failed to attach auth token: $error');
       handler.next(options);
     });
   }
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
-    super.onError(err, handler);
-    
-    // Handle 401 errors (token refresh)
     if (err.response?.statusCode == 401) {
       _refreshToken().then((success) {
         if (success) {
-          // Retry the original request
           handler.resolve(err.response!);
         } else {
-          // Token refresh failed, let the error propagate
           handler.next(err);
         }
+      }).catchError((Object error) {
+        Logger.warning('Token refresh failed: $error');
+        handler.next(err);
       });
     } else {
       handler.next(err);
@@ -488,14 +486,12 @@ class _AuthInterceptor extends Interceptor {
 class _LoggingInterceptor extends Interceptor {
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    super.onRequest(options, handler);
     Logger.logApiCall(options.method, options.path);
     handler.next(options);
   }
 
   @override
   void onResponse(Response response, ResponseInterceptorHandler handler) {
-    super.onResponse(response, handler);
     Logger.logApiCall(
       response.requestOptions.method,
       response.requestOptions.path,
@@ -506,7 +502,6 @@ class _LoggingInterceptor extends Interceptor {
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
-    super.onError(err, handler);
     Logger.logApiCall(
       err.requestOptions.method,
       err.requestOptions.path,
@@ -519,9 +514,6 @@ class _LoggingInterceptor extends Interceptor {
 class _ErrorInterceptor extends Interceptor {
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
-    super.onError(err, handler);
-    
-    // Log detailed error information
     Logger.error('API Error: ${err.type} - ${err.message}');
     if (err.response?.data != null) {
       Logger.error('Error response: ${err.response?.data}');

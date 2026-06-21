@@ -15,6 +15,8 @@ import 'core/navigation/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'core/utils/logger.dart';
 import 'features/auth/bloc/auth_bloc.dart';
+import 'features/auth/bloc/auth_event.dart';
+import 'features/auth/bloc/auth_state.dart';
 import 'features/medical/bloc/medical_bloc.dart';
 import 'features/notifications/bloc/notification_bloc.dart';
 import 'features/profile/bloc/profile_bloc.dart';
@@ -25,8 +27,11 @@ import 'features/lab_results/bloc/lab_result_bloc.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Initialize Firebase
-  await Firebase.initializeApp();
+  try {
+    await Firebase.initializeApp();
+  } catch (e) {
+    Logger.warning('Firebase initialization skipped: $e');
+  }
 
   // Initialize Hive for local storage
   await Hive.initFlutter();
@@ -35,9 +40,12 @@ void main() async {
   await Hive.openBox('cacheBox');
 
   // Initialize services
-  await NotificationService.initialize();
-  await BiometricService.initialize();
+  final notificationService = NotificationService();
+  await notificationService.initialize();
+  final biometricService = BiometricService();
+  await biometricService.initialize();
   await StorageService.initialize();
+  await ApiService.initialize();
 
   // Set preferred orientations
   await SystemChrome.setPreferredOrientations([
@@ -61,25 +69,17 @@ void main() async {
 }
 
 class ESanteApp extends StatelessWidget {
-  const ESanteApp({Key? key}) : super(key: key);
+  const ESanteApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
         // Services
-        Provider<ApiService>(
-          create: (_) => ApiService(),
-        ),
-        Provider<NotificationService>(
-          create: (_) => NotificationService(),
-        ),
-        Provider<BiometricService>(
-          create: (_) => BiometricService(),
-        ),
-        Provider<StorageService>(
-          create: (_) => StorageService(),
-        ),
+        Provider<ApiService>.value(value: ApiService()),
+        Provider<NotificationService>.value(value: NotificationService()),
+        Provider<BiometricService>.value(value: BiometricService()),
+        Provider<StorageService>.value(value: StorageService()),
 
         // BLoCs
         BlocProvider<AuthBloc>(
@@ -89,24 +89,12 @@ class ESanteApp extends StatelessWidget {
             biometricService: context.read<BiometricService>(),
           ),
         ),
-        BlocProvider<MedicalBloc>(
-          create: (context) => MedicalBloc(),
-        ),
-        BlocProvider<NotificationBloc>(
-          create: (context) => NotificationBloc(),
-        ),
-        BlocProvider<ProfileBloc>(
-          create: (context) => ProfileBloc(),
-        ),
-        BlocProvider<AppointmentBloc>(
-          create: (context) => AppointmentBloc(),
-        ),
-        BlocProvider<PrescriptionBloc>(
-          create: (context) => PrescriptionBloc(),
-        ),
-        BlocProvider<LabResultBloc>(
-          create: (context) => LabResultBloc(),
-        ),
+        BlocProvider<MedicalBloc>(create: (context) => MedicalBloc()),
+        BlocProvider<NotificationBloc>(create: (context) => NotificationBloc()),
+        BlocProvider<ProfileBloc>(create: (context) => ProfileBloc()),
+        BlocProvider<AppointmentBloc>(create: (context) => AppointmentBloc()),
+        BlocProvider<PrescriptionBloc>(create: (context) => PrescriptionBloc()),
+        BlocProvider<LabResultBloc>(create: (context) => LabResultBloc()),
       ],
       child: MaterialApp.router(
         title: AppConfig.appName,
@@ -150,11 +138,7 @@ class ErrorBoundary extends StatelessWidget {
   final String error;
   final VoidCallback onRetry;
 
-  const ErrorBoundary({
-    Key? key,
-    required this.error,
-    required this.onRetry,
-  }) : super(key: key);
+  const ErrorBoundary({super.key, required this.error, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
@@ -187,9 +171,9 @@ class ErrorBoundary extends StatelessWidget {
               Text(
                 'Une erreur est survenue',
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: Colors.red.shade600,
-                    ),
+                  fontWeight: FontWeight.bold,
+                  color: Colors.red.shade600,
+                ),
                 textAlign: TextAlign.center,
               ),
 
@@ -198,9 +182,9 @@ class ErrorBoundary extends StatelessWidget {
               // Error message
               Text(
                 error,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Colors.grey.shade600,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(color: Colors.grey.shade600),
                 textAlign: TextAlign.center,
               ),
 
@@ -249,7 +233,7 @@ class ErrorBoundary extends StatelessWidget {
 class LoadingIndicator extends StatelessWidget {
   final String? message;
 
-  const LoadingIndicator({Key? key, this.message}) : super(key: key);
+  const LoadingIndicator({super.key, this.message});
 
   @override
   Widget build(BuildContext context) {
@@ -283,9 +267,9 @@ class LoadingIndicator extends StatelessWidget {
               // Loading message
               Text(
                 message ?? 'Chargement...',
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: Colors.grey.shade600,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyLarge?.copyWith(color: Colors.grey.shade600),
               ),
 
               const SizedBox(height: 8),
@@ -293,9 +277,9 @@ class LoadingIndicator extends StatelessWidget {
               // App name
               Text(
                 AppConfig.appName,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Colors.grey.shade400,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: Colors.grey.shade400),
               ),
             ],
           ),
@@ -309,7 +293,7 @@ class LoadingIndicator extends StatelessWidget {
 class NetworkErrorWidget extends StatelessWidget {
   final VoidCallback onRetry;
 
-  const NetworkErrorWidget({Key? key, required this.onRetry}) : super(key: key);
+  const NetworkErrorWidget({super.key, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
@@ -342,9 +326,9 @@ class NetworkErrorWidget extends StatelessWidget {
               Text(
                 'Problème de connexion',
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: Colors.orange.shade600,
-                    ),
+                  fontWeight: FontWeight.bold,
+                  color: Colors.orange.shade600,
+                ),
                 textAlign: TextAlign.center,
               ),
 
@@ -353,9 +337,9 @@ class NetworkErrorWidget extends StatelessWidget {
               // Error message
               Text(
                 'Vérifiez votre connexion Internet et réessayez.',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Colors.grey.shade600,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(color: Colors.grey.shade600),
                 textAlign: TextAlign.center,
               ),
 

@@ -1343,7 +1343,7 @@
       "name": "e_sante_niger",
       "rootUri": "../",
       "packageUri": "lib/",
-      "languageVersion": "2.18"
+      "languageVersion": "3.10"
     }
   ],
   "generator": "pub",

@@ -1,11 +1,9 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ConfigModule, ConfigService, registerAs } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { MongooseModule } from '@nestjs/mongoose';
 import { BullModule } from '@nestjs/bull';
 import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerModule } from '@nestjs/throttler';
-import { ClsModule } from '@nestjs/cls';
 import { WinstonModule } from 'nest-winston';
 
 import { DatabaseModule } from './database/database.module';
@@ -18,15 +16,12 @@ import { NotificationsLibModule } from './notifications-lib/notifications-lib.mo
 import { CommonModule } from './common/common.module';
 
 // Modules d'application (microservices)
-import { AuthModule } from './apps/auth/auth.module';
-import { MedicalModule } from './apps/medical/medical.module';
-import { PharmacyModule } from './apps/pharmacy/pharmacy.module';
 import { LaboratoryModule } from './apps/laboratory/laboratory.module';
 import { NotificationsServiceModule } from './apps/notifications-service/notifications-service.module';
 import { AnalyticsModule } from './apps/analytics/analytics.module';
 
 // Configuration du logger
-import { createLogger } from './common/logger';
+import { createLoggerOptions } from './common/logger';
 
 @Module({
   imports: [
@@ -36,73 +31,55 @@ import { createLogger } from './common/logger';
       envFilePath: ['.env.local', '.env'],
       load: [
         // Configuration de la base de données
-        {
-          name: 'database',
-          useFactory: () => ({
+        registerAs('database', () => ({
             type: 'postgres',
+            url: process.env.DATABASE_URL,
             host: process.env.DATABASE_HOST || 'localhost',
             port: parseInt(process.env.DATABASE_PORT, 10) || 5432,
             username: process.env.DATABASE_USER || 'postgres',
-            password: process.env.DATABASE_PASSWORD || 'postgres',
+            password: process.env.DATABASE_PASSWORD || 'postgres_dev_password',
             database: process.env.DATABASE_NAME || 'e_sante_dev',
             entities: [__dirname + '/**/*.entity{.ts,.js}'],
             synchronize: process.env.NODE_ENV === 'development',
             logging: process.env.NODE_ENV === 'development',
             ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
-          }),
-        },
+        })),
         // Configuration MongoDB
-        {
-          name: 'mongodb',
-          useFactory: () => ({
+        registerAs('mongodb', () => ({
             uri: process.env.MONGODB_URL || 'mongodb://localhost:27017/e_sante_dev',
             useNewUrlParser: true,
             useUnifiedTopology: true,
-          }),
-        },
+        })),
         // Configuration Redis
-        {
-          name: 'redis',
-          useFactory: () => ({
+        registerAs('redis', () => ({
+            url: process.env.REDIS_URL,
             host: process.env.REDIS_HOST || 'localhost',
             port: parseInt(process.env.REDIS_PORT, 10) || 6379,
             password: process.env.REDIS_PASSWORD,
             db: parseInt(process.env.REDIS_DB, 10) || 0,
-          }),
-        },
+        })),
         // Configuration JWT
-        {
-          name: 'jwt',
-          useFactory: () => ({
+        registerAs('jwt', () => ({
             secret: process.env.JWT_SECRET,
             expiresIn: process.env.JWT_EXPIRES_IN || '15m',
             refreshSecret: process.env.JWT_REFRESH_SECRET,
             refreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d',
-          }),
-        },
+        })),
         // Configuration MFA
-        {
-          name: 'mfa',
-          useFactory: () => ({
+        registerAs('mfa', () => ({
             issuer: process.env.MFA_ISSUER || 'E-Santé Niger',
             secretLength: 32,
             digits: 6,
             window: 1,
-          }),
-        },
+        })),
         // Configuration NFC
-        {
-          name: 'nfc',
-          useFactory: () => ({
+        registerAs('nfc', () => ({
             encryptionKey: process.env.NFC_ENCRYPTION_KEY || 'your-nfc-encryption-key-32-chars',
             cardIssuer: process.env.NFC_CARD_ISSUER || 'E-Santé Niger',
             dataTTL: parseInt(process.env.NFC_DATA_TTL, 10) || 365 * 24 * 60 * 60, // 1 an
-          }),
-        },
+        })),
         // Configuration Email
-        {
-          name: 'email',
-          useFactory: () => ({
+        registerAs('email', () => ({
             host: process.env.SMTP_HOST || 'localhost',
             port: parseInt(process.env.SMTP_PORT, 10) || 1025,
             secure: process.env.SMTP_SECURE === 'true',
@@ -111,54 +88,39 @@ import { createLogger } from './common/logger';
               pass: process.env.SMTP_PASSWORD || '',
             },
             from: process.env.SMTP_FROM || 'noreply@e-sante-niger.ne',
-          }),
-        },
+        })),
         // Configuration SMS
-        {
-          name: 'sms',
-          useFactory: () => ({
+        registerAs('sms', () => ({
             apiKey: process.env.SMS_API_KEY || '',
             apiUrl: process.env.SMS_API_URL || '',
             sender: process.env.SMS_SENDER || 'E-Sante',
-          }),
-        },
+        })),
         // Configuration MinIO
-        {
-          name: 'minio',
-          useFactory: () => ({
+        registerAs('minio', () => ({
             endPoint: process.env.MINIO_ENDPOINT || 'localhost',
             port: parseInt(process.env.MINIO_PORT, 10) || 9000,
             useSSL: process.env.MINIO_USE_SSL === 'true',
             accessKey: process.env.MINIO_ACCESS_KEY || 'minioadmin',
             secretKey: process.env.MINIO_SECRET_KEY || 'minio_dev_password',
             bucket: process.env.MINIO_BUCKET || 'e-sante-files',
-          }),
-        },
+        })),
         // Configuration Firebase
-        {
-          name: 'firebase',
-          useFactory: () => ({
+        registerAs('firebase', () => ({
             projectId: process.env.FIREBASE_PROJECT_ID || '',
             privateKey: process.env.FIREBASE_PRIVATE_KEY || '',
             clientEmail: process.env.FIREBASE_CLIENT_EMAIL || '',
-          }),
-        },
+        })),
         // Configuration Application
-        {
-          name: 'app',
-          useFactory: () => ({
+        registerAs('app', () => ({
             name: process.env.APP_NAME || 'E-Santé Niger',
             url: process.env.APP_URL || 'http://localhost:3000',
             apiUrl: process.env.API_URL || 'http://localhost:3001',
             frontendUrl: process.env.FRONTEND_URL || 'http://localhost:3000',
             environment: process.env.NODE_ENV || 'development',
             port: parseInt(process.env.PORT, 10) || 3001,
-          }),
-        },
+        })),
         // Configuration Sécurité
-        {
-          name: 'security',
-          useFactory: () => ({
+        registerAs('security', () => ({
             bcryptRounds: parseInt(process.env.BCRYPT_ROUNDS, 10) || 12,
             sessionTimeout: parseInt(process.env.SESSION_TIMEOUT, 10) || 15 * 60, // 15 minutes
             maxLoginAttempts: parseInt(process.env.MAX_LOGIN_ATTEMPTS, 10) || 5,
@@ -177,59 +139,8 @@ import { createLogger } from './common/logger';
               'image/gif',
               'image/webp',
             ],
-          }),
-        },
+        })),
       ],
-      validationSchema: {
-        DATABASE_HOST: {
-          type: 'string',
-          default: 'localhost',
-        },
-        DATABASE_PORT: {
-          type: 'number',
-          default: 5432,
-        },
-        DATABASE_USER: {
-          type: 'string',
-          default: 'postgres',
-        },
-        DATABASE_PASSWORD: {
-          type: 'string',
-          default: 'postgres',
-        },
-        DATABASE_NAME: {
-          type: 'string',
-          default: 'e_sante_dev',
-        },
-        MONGODB_URL: {
-          type: 'string',
-          default: 'mongodb://localhost:27017/e_sante_dev',
-        },
-        REDIS_HOST: {
-          type: 'string',
-          default: 'localhost',
-        },
-        REDIS_PORT: {
-          type: 'number',
-          default: 6379,
-        },
-        JWT_SECRET: {
-          type: 'string',
-          default: 'your-super-secret-jwt-key',
-        },
-        JWT_REFRESH_SECRET: {
-          type: 'string',
-          default: 'your-super-secret-refresh-key',
-        },
-        NODE_ENV: {
-          type: 'string',
-          default: 'development',
-        },
-        PORT: {
-          type: 'number',
-          default: 3001,
-        },
-      },
     }),
 
     // Modules globaux
@@ -246,16 +157,11 @@ import { createLogger } from './common/logger';
       name: 'default',
     }),
 
-    MongooseModule.forRootAsync({
-      imports: [ConfigModule],
-      useFactory: (config: ConfigService) => config.get('mongodb'),
-      inject: [ConfigService],
-    }),
-
     BullModule.forRootAsync({
       imports: [ConfigModule],
       useFactory: (config: ConfigService) => ({
         redis: {
+          url: config.get('redis.url'),
           host: config.get('redis.host'),
           port: config.get('redis.port'),
           password: config.get('redis.password'),
@@ -287,14 +193,9 @@ import { createLogger } from './common/logger';
       inject: [ConfigService],
     }),
 
-    ClsModule.forRoot({
-      global: true,
-      middleware: { mount: true },
-    }),
-
     WinstonModule.forRootAsync({
       imports: [ConfigModule],
-      useFactory: () => createLogger(),
+      useFactory: () => createLoggerOptions(),
       inject: [ConfigService],
     }),
 
@@ -309,12 +210,9 @@ import { createLogger } from './common/logger';
     CommonModule,
 
     // Modules d'application
-    AuthModule,
-    MedicalModule,
-    PharmacyModule,
+    AnalyticsModule,
     LaboratoryModule,
     NotificationsServiceModule,
-    AnalyticsModule,
   ],
   providers: [
     // Services globaux

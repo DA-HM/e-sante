@@ -19,6 +19,7 @@ class NotificationService {
   final FlutterLocalNotificationsPlugin _flutterLocalNotificationsPlugin =
       FlutterLocalNotificationsPlugin();
   final FirebaseMessaging _firebaseMessaging = FirebaseMessaging.instance;
+  bool _firebaseMessagingEnabled = false;
 
   StreamController<RemoteMessage>? _messageStreamController;
   StreamController<NotificationResponse>? _notificationStreamController;
@@ -34,15 +35,15 @@ class NotificationService {
     return _notificationStreamController!.stream;
   }
 
-  static Future<void> initialize() async {
-    NotificationService._initializeLocalNotifications();
-    NotificationService._initializeFirebaseMessaging();
-    NotificationService._requestPermissions();
+  Future<void> initialize() async {
+    await _initializeLocalNotifications();
+    await _initializeFirebaseMessagingSafely();
+    await _requestPermissions();
     tz.initializeTimeZones();
     Logger.info('NotificationService initialized');
   }
 
-  static Future<void> _initializeLocalNotifications() async {
+  Future<void> _initializeLocalNotifications() async {
     const AndroidInitializationSettings initializationSettingsAndroid =
         AndroidInitializationSettings('@mipmap/ic_launcher');
 
@@ -59,9 +60,9 @@ class NotificationService {
       iOS: initializationSettingsIOS,
     );
 
-    await _instance._flutterLocalNotificationsPlugin.initialize(
-      initSettings,
-      onDidReceiveNotificationResponse: _instance._onNotificationTapped,
+    await _flutterLocalNotificationsPlugin.initialize(
+      settings: initializationSettings,
+      onDidReceiveNotificationResponse: _onNotificationTapped,
     );
 
     // Create notification channel
@@ -75,16 +76,26 @@ class NotificationService {
         enableVibration: true,
       );
 
-      await _instance._flutterLocalNotificationsPlugin
+      await _flutterLocalNotificationsPlugin
           .resolvePlatformSpecificImplementation<
               AndroidFlutterLocalNotificationsPlugin>()
           ?.createNotificationChannel(channel);
     }
   }
 
-  static Future<void> _initializeFirebaseMessaging() async {
+  Future<void> _initializeFirebaseMessagingSafely() async {
+    try {
+      await _initializeFirebaseMessaging();
+      _firebaseMessagingEnabled = true;
+    } catch (e) {
+      _firebaseMessagingEnabled = false;
+      Logger.warning('Firebase Messaging disabled: $e');
+    }
+  }
+
+  Future<void> _initializeFirebaseMessaging() async {
     // Request permission for iOS
-    await _instance._firebaseMessaging.requestPermission(
+    await _firebaseMessaging.requestPermission(
       alert: true,
       announcement: false,
       badge: true,
@@ -95,28 +106,26 @@ class NotificationService {
     );
 
     // Get FCM token
-    final token = await _instance._firebaseMessaging.getToken();
+    final token = await _firebaseMessaging.getToken();
     Logger.info('FCM Token: $token');
 
     // Handle foreground messages
-    FirebaseMessaging.onMessage.listen(_instance._handleForegroundMessage);
+    FirebaseMessaging.onMessage.listen(_handleForegroundMessage);
 
     // Handle background messages
     FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
     // Handle message when app is opened from notification
-    FirebaseMessaging.onMessageOpenedApp
-        .listen(_instance._handleMessageOpenedApp);
+    FirebaseMessaging.onMessageOpenedApp.listen(_handleMessageOpenedApp);
 
     // Check for initial message
-    final initialMessage =
-        await _instance._firebaseMessaging.getInitialMessage();
+    final initialMessage = await _firebaseMessaging.getInitialMessage();
     if (initialMessage != null) {
-      _instance._handleMessageOpenedApp(initialMessage);
+      _handleMessageOpenedApp(initialMessage);
     }
   }
 
-  static Future<void> _requestPermissions() async {
+  Future<void> _requestPermissions() async {
     if (Platform.isAndroid) {
       await Permission.notification.request();
     }
@@ -128,6 +137,7 @@ class NotificationService {
   }
 
   void _handleForegroundMessage(RemoteMessage message) {
+    if (!_firebaseMessagingEnabled) return;
     Logger.info('Received foreground message: ${message.messageId}');
     _messageStreamController?.add(message);
 
@@ -176,10 +186,10 @@ class NotificationService {
     );
 
     await _instance._flutterLocalNotificationsPlugin.show(
-      id,
-      title,
-      body,
-      notificationDetails,
+      id: id,
+      title: title,
+      body: body,
+      notificationDetails: notificationDetails,
       payload: payload,
     );
   }
@@ -206,21 +216,19 @@ class NotificationService {
       ),
     );
 
-    await flutterLocalNotificationsPlugin.zonedSchedule(
-      id,
-      title,
-      body,
-      tz.TZDateTime.from(scheduledTime, tz.local),
-      notificationDetails,
+    await _instance._flutterLocalNotificationsPlugin.zonedSchedule(
+      id: id,
+      title: title,
+      body: body,
+      scheduledDate: tz.TZDateTime.from(scheduledTime, tz.local),
+      notificationDetails: notificationDetails,
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
       payload: payload,
     );
   }
 
   static Future<void> cancelNotification(int id) async {
-    await _instance._flutterLocalNotificationsPlugin.cancel(id);
+    await _instance._flutterLocalNotificationsPlugin.cancel(id: id);
   }
 
   static Future<void> cancelAllNotifications() async {

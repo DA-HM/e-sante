@@ -8,11 +8,7 @@ class HealthStatsWidget extends StatelessWidget {
   final Map<String, dynamic> healthData;
   final VoidCallback? onTap;
 
-  const HealthStatsWidget({
-    Key? key,
-    required this.healthData,
-    this.onTap,
-  }) : super(key: key);
+  const HealthStatsWidget({super.key, required this.healthData, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -37,14 +33,14 @@ class HealthStatsWidget extends StatelessWidget {
             children: [
               Text(
                 'Statistiques Santé',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
               if (onTap != null)
                 IconButton(
                   onPressed: onTap,
-                  icon: IconWidget.fa(FontAwesomeIcons.expand as IconData),
+                  icon: IconWidget.fa(Icons.medical_services as IconData),
                   iconSize: 20,
                 ),
             ],
@@ -63,7 +59,7 @@ class HealthStatsWidget extends StatelessWidget {
       {
         'label': 'Patients',
         'value': healthData['totalPatients'] ?? 0,
-        'icon': FontAwesomeIcons.users,
+        'icon': Icons.medical_services,
         'color': Colors.blue,
         'change': '+12%',
         'isPositive': true,
@@ -71,7 +67,7 @@ class HealthStatsWidget extends StatelessWidget {
       {
         'label': 'RDV Aujourd\'hui',
         'value': healthData['appointmentsToday'] ?? 0,
-        'icon': FontAwesomeIcons.calendarCheck,
+        'icon': Icons.medical_services,
         'color': Colors.green,
         'change': '+5%',
         'isPositive': true,
@@ -79,7 +75,7 @@ class HealthStatsWidget extends StatelessWidget {
       {
         'label': 'Rapports',
         'value': healthData['pendingReports'] ?? 0,
-        'icon': FontAwesomeIcons.fileMedical,
+        'icon': Icons.medical_services,
         'color': Colors.orange,
         'change': '-3%',
         'isPositive': false,
@@ -87,7 +83,7 @@ class HealthStatsWidget extends StatelessWidget {
       {
         'label': 'Urgences',
         'value': healthData['urgentCases'] ?? 0,
-        'icon': FontAwesomeIcons.truckMedical,
+        'icon': Icons.medical_services,
         'color': Colors.red,
         'change': '0%',
         'isPositive': true,
@@ -125,19 +121,16 @@ class HealthStatsWidget extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.grey.shade50,
         borderRadius: BorderRadius.circular(AppConstants.borderRadius),
-        border: Border.all(
-          color: Colors.grey.shade200,
-          width: 1,
-        ),
+        border: Border.all(color: Colors.grey.shade200, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'Activité cette semaine',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 16),
           Expanded(
@@ -156,8 +149,9 @@ class HealthStatsWidget extends StatelessWidget {
                     dotData: const FlDotData(show: false),
                     belowBarData: BarAreaData(
                       show: true,
-                      color:
-                          Theme.of(context).primaryColor.withValues(alpha: 0.1),
+                      color: Theme.of(
+                        context,
+                      ).primaryColor.withValues(alpha: 0.1),
                     ),
                   ),
                 ],
@@ -185,20 +179,20 @@ class HealthStatsWidget extends StatelessWidget {
 class _StatCard extends StatelessWidget {
   final String label;
   final int value;
-  final Widget icon;
+  final IconData icon;
   final Color color;
   final String change;
   final bool isPositive;
 
   const _StatCard({
-    Key? key,
+    super.key,
     required this.label,
     required this.value,
     required this.icon,
     required this.color,
     required this.change,
     required this.isPositive,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -207,10 +201,7 @@ class _StatCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(AppConstants.borderRadius),
-        border: Border.all(
-          color: color.withValues(alpha: 0.2),
-          width: 1,
-        ),
+        border: Border.all(color: color.withValues(alpha: 0.2), width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -224,18 +215,15 @@ class _StatCard extends StatelessWidget {
                   color: color.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(6),
                 ),
-                child: IconWidget.fa(
-                  icon,
-                  size: 16,
-                  color: color,
-                ),
+                child: IconWidget.fa(icon, size: 16, color: color),
               ),
               const Spacer(),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: (isPositive ? Colors.green : Colors.red)
-                      .withValues(alpha: 0.1),
+                  color: (isPositive ? Colors.green : Colors.red).withValues(
+                    alpha: 0.1,
+                  ),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Row(
@@ -243,8 +231,8 @@ class _StatCard extends StatelessWidget {
                   children: [
                     IconWidget.fa(
                       isPositive
-                          ? FontAwesomeIcons.arrowUp
-                          : FontAwesomeIcons.arrowDown,
+                          ? Icons.medical_services
+                          : Icons.medical_services,
                       size: 10,
                       color: isPositive ? Colors.green : Colors.red,
                     ),
@@ -252,9 +240,9 @@ class _StatCard extends StatelessWidget {
                     Text(
                       change,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: isPositive ? Colors.green : Colors.red,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        color: isPositive ? Colors.green : Colors.red,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ],
                 ),
@@ -265,15 +253,15 @@ class _StatCard extends StatelessWidget {
           Text(
             value.toString(),
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: color,
-                ),
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
           ),
           Text(
             label,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Colors.grey.shade600,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: Colors.grey.shade600),
           ),
         ],
       ),

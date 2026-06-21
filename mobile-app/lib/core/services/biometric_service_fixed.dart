@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:permission_handler/permission_handler.dart';
 
 import '../config/app_config.dart';
 import '../utils/logger.dart';
@@ -111,9 +110,8 @@ class BiometricService {
     try {
       final authenticated = await _localAuth.authenticate(
         localizedReason: reason,
-        useErrorDialogs: useErrorDialogs,
-        stickyAuth: stickyAuth,
         biometricOnly: biometricOnly,
+        persistAcrossBackgrounding: stickyAuth,
       );
 
       if (authenticated) {
@@ -182,8 +180,7 @@ class BiometricService {
       final authenticated = await _localAuth.authenticate(
         localizedReason: reason,
         biometricOnly: false,
-        stickyAuth: true,
-        useErrorDialogs: true,
+        persistAcrossBackgrounding: true,
       );
       
       Logger.info('Device credential authentication: ${authenticated ? 'success' : 'failed'}');
@@ -236,10 +233,6 @@ class BiometricService {
   }
 
   Future<bool> requestPermissions() async {
-    if (Platform.isAndroid) {
-      final status = await Permission.phone.request();
-      return status.isGranted;
-    }
     return true;
   }
 

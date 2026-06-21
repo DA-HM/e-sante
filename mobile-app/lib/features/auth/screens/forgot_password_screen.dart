@@ -9,7 +9,7 @@ import '../../../shared/constants/app_constants.dart';
 import '../../../core/config/app_config.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
-  const ForgotPasswordScreen({Key? key}) : super(key: key);
+  const ForgotPasswordScreen({super.key});
 
   @override
   State<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
@@ -36,9 +36,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         final response = await http.post(
           Uri.parse('${AppConfig.apiBaseUrl}/auth/password/reset-request'),
           headers: {'Content-Type': 'application/json'},
-          body: jsonEncode({
-            'email': _emailController.text.trim(),
-          }),
+          body: jsonEncode({'email': _emailController.text.trim()}),
         );
 
         if (mounted) {
@@ -59,7 +57,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(
-                    error['message'] ?? 'Erreur lors de la réinitialisation'),
+                  error['message'] ?? 'Erreur lors de la réinitialisation',
+                ),
                 backgroundColor: Colors.red,
               ),
             );
@@ -110,16 +109,16 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               Text(
                 'Mot de passe oublié?',
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                  fontWeight: FontWeight.bold,
+                ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
               Text(
                 'Entrez votre email pour recevoir les instructions de réinitialisation',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Colors.grey.shade600,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(color: Colors.grey.shade600),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 32),

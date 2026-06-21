@@ -5,7 +5,6 @@ import { ConfigService } from '@nestjs/config';
 import helmet from 'helmet';
 import * as compression from 'compression';
 import { WINSTON_MODULE_NEST_PROVIDER } from 'nest-winston';
-import { Logger } from '@nestjs/common';
 
 import { AppModule } from './app.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
@@ -79,7 +78,7 @@ async function bootstrap() {
 
   // Configuration des intercepteurs globaux
   app.useGlobalInterceptors(
-    new LoggingInterceptor(logger),
+    new LoggingInterceptor(),
     new ResponseInterceptor(),
   );
 
@@ -135,7 +134,7 @@ async function bootstrap() {
   // Gestion gracieuse de l'arrêt
   process.on('SIGTERM', () => {
     logger.log('SIGTERM signal received: closing HTTP server');
-    app.close(() => {
+    app.close().then(() => {
       logger.log('HTTP server closed');
       process.exit(0);
     });
@@ -143,7 +142,7 @@ async function bootstrap() {
 
   process.on('SIGINT', () => {
     logger.log('SIGINT signal received: closing HTTP server');
-    app.close(() => {
+    app.close().then(() => {
       logger.log('HTTP server closed');
       process.exit(0);
     });

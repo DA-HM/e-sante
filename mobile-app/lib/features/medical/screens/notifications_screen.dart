@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../shared/constants/app_constants.dart';
 
 class NotificationsScreen extends StatelessWidget {
-  const NotificationsScreen({Key? key}) : super(key: key);
+  const NotificationsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +37,7 @@ class NotificationsScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            
+
             // Notifications List
             Expanded(
               child: ListView.builder(
@@ -46,22 +46,34 @@ class NotificationsScreen extends StatelessWidget {
                   return _buildNotificationCard(
                     context,
                     isRead: index > 2,
-                    title: index == 0 ? 'Nouveau rendez-vous' : 
-                           index == 1 ? 'Prescription à récupérer' :
-                           index == 2 ? 'Résultats de laboratoire disponibles' :
-                           'Rappel de consultation',
-                    message: index == 0 ? 'Vous avez un rendez-vous demain à 14h30' :
-                             index == 1 ? 'Votre ordonnance est prête à la pharmacie' :
-                             index == 2 ? 'Vos analyses sanguines sont disponibles' :
-                             'Consultation de suivi prévue',
-                    time: index == 0 ? 'Il y a 2 heures' :
-                          index == 1 ? 'Il y a 5 heures' :
-                          index == 2 ? 'Hier' :
-                          'Il y a 2 jours',
-                    type: index == 0 ? 'appointment' :
-                          index == 1 ? 'prescription' :
-                          index == 2 ? 'lab_result' :
-                          'reminder',
+                    title: index == 0
+                        ? 'Nouveau rendez-vous'
+                        : index == 1
+                        ? 'Prescription à récupérer'
+                        : index == 2
+                        ? 'Résultats de laboratoire disponibles'
+                        : 'Rappel de consultation',
+                    message: index == 0
+                        ? 'Vous avez un rendez-vous demain à 14h30'
+                        : index == 1
+                        ? 'Votre ordonnance est prête à la pharmacie'
+                        : index == 2
+                        ? 'Vos analyses sanguines sont disponibles'
+                        : 'Consultation de suivi prévue',
+                    time: index == 0
+                        ? 'Il y a 2 heures'
+                        : index == 1
+                        ? 'Il y a 5 heures'
+                        : index == 2
+                        ? 'Hier'
+                        : 'Il y a 2 jours',
+                    type: index == 0
+                        ? 'appointment'
+                        : index == 1
+                        ? 'prescription'
+                        : index == 2
+                        ? 'lab_result'
+                        : 'reminder',
                   );
                 },
               ),
@@ -98,7 +110,7 @@ class NotificationsScreen extends StatelessWidget {
   }) {
     Color iconColor = _getIconColor(type);
     IconData iconData = _getIconData(type);
-    
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
@@ -118,11 +130,7 @@ class NotificationsScreen extends StatelessWidget {
             color: iconColor.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Icon(
-            iconData,
-            color: iconColor,
-            size: 20,
-          ),
+          child: Icon(iconData, color: iconColor, size: 20),
         ),
         title: Text(
           title,
@@ -137,16 +145,16 @@ class NotificationsScreen extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               message,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Colors.grey.shade600,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: Colors.grey.shade600),
             ),
             const SizedBox(height: 4),
             Text(
               time,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Colors.grey.shade500,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: Colors.grey.shade500),
             ),
           ],
         ),

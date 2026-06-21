@@ -8,10 +8,10 @@ class UpcomingAppointmentsWidget extends StatelessWidget {
   final Function(String) onAppointmentSelected;
 
   const UpcomingAppointmentsWidget({
-    Key? key,
+    super.key,
     required this.appointments,
     required this.onAppointmentSelected,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -40,9 +40,9 @@ class UpcomingAppointmentsWidget extends StatelessWidget {
             children: [
               Text(
                 'Rendez-vous à venir',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
               TextButton(
                 onPressed: () {
@@ -51,8 +51,8 @@ class UpcomingAppointmentsWidget extends StatelessWidget {
                 child: Text(
                   'Voir tout',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).primaryColor,
-                      ),
+                    color: Theme.of(context).primaryColor,
+                  ),
                 ),
               ),
             ],
@@ -81,8 +81,8 @@ class UpcomingAppointmentsWidget extends StatelessWidget {
                 child: Text(
                   'Voir ${appointments.length - 3} autres rendez-vous',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).primaryColor,
-                      ),
+                    color: Theme.of(context).primaryColor,
+                  ),
                 ),
               ),
             ),
@@ -109,23 +109,23 @@ class UpcomingAppointmentsWidget extends StatelessWidget {
       child: Column(
         children: [
           IconWidget.fa(
-            FontAwesomeIcons.calendarXmark as IconData,
+            Icons.medical_services as IconData,
             size: 48,
             color: Colors.grey.shade400,
           ),
           const SizedBox(height: 16),
           Text(
             'Aucun rendez-vous à venir',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: Colors.grey.shade600,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(color: Colors.grey.shade600),
           ),
           const SizedBox(height: 8),
           Text(
             'Vous n\'avez aucun rendez-vous programmé pour les prochains jours.',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Colors.grey.shade500,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: Colors.grey.shade500),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 16),
@@ -133,7 +133,7 @@ class UpcomingAppointmentsWidget extends StatelessWidget {
             onPressed: () {
               // Navigate to appointment booking
             },
-            icon: IconWidget.fa(FontAwesomeIcons.plus as IconData),
+            icon: IconWidget.fa(Icons.medical_services as IconData),
             label: const Text('Prendre un rendez-vous'),
             style: ElevatedButton.styleFrom(
               backgroundColor: Theme.of(context).primaryColor,
@@ -151,10 +151,10 @@ class _AppointmentItem extends StatelessWidget {
   final VoidCallback onTap;
 
   const _AppointmentItem({
-    Key? key,
+    super.key,
     required this.appointment,
     required this.onTap,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -172,10 +172,7 @@ class _AppointmentItem extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.grey.shade50,
           borderRadius: BorderRadius.circular(AppConstants.borderRadius),
-          border: Border.all(
-            color: Colors.grey.shade200,
-            width: 1,
-          ),
+          border: Border.all(color: Colors.grey.shade200, width: 1),
         ),
         child: Row(
           children: [
@@ -200,14 +197,14 @@ class _AppointmentItem extends StatelessWidget {
                   Text(
                     patientName,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Row(
                     children: [
                       IconWidget.fa(
-                        FontAwesomeIcons.clock as IconData,
+                        Icons.medical_services as IconData,
                         size: 12,
                         color: Colors.grey.shade600,
                       ),
@@ -215,24 +212,26 @@ class _AppointmentItem extends StatelessWidget {
                       Text(
                         '$time • $date',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Colors.grey.shade600,
-                            ),
+                          color: Colors.grey.shade600,
+                        ),
                       ),
                       const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 6, vertical: 2),
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: _getStatusColor(status).withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
                           _getStatusText(status),
-                          style:
-                              Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: _getStatusColor(status),
-                                    fontWeight: FontWeight.w500,
-                                  ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: _getStatusColor(status),
+                                fontWeight: FontWeight.w500,
+                              ),
                         ),
                       ),
                     ],
@@ -241,7 +240,7 @@ class _AppointmentItem extends StatelessWidget {
               ),
             ),
             IconWidget.fa(
-              FontAwesomeIcons.chevronRight as IconData,
+              Icons.medical_services as IconData,
               size: 16,
               color: Colors.grey.shade400,
             ),

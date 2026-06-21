@@ -5,7 +5,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/custom_button.dart';
 
 class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({Key? key}) : super(key: key);
+  const OnboardingScreen({super.key});
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -17,27 +17,31 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   final List<OnboardingPage> _pages = [
     OnboardingPage(
-      icon: FontAwesomeIcons.stethoscope,
+      icon: Icons.medical_services,
       title: 'Bienvenue sur E-Santé',
-      description: 'Votre compagnon santé numérique pour gérer votre bien-être au quotidien.',
+      description:
+          'Votre compagnon santé numérique pour gérer votre bien-être au quotidien.',
       color: AppTheme.primaryColor,
     ),
     OnboardingPage(
-      icon: FontAwesomeIcons.calendarCheck,
+      icon: Icons.medical_services,
       title: 'Prenez Rendez-vous',
-      description: 'Réservez facilement des consultations avec les meilleurs praticiens.',
+      description:
+          'Réservez facilement des consultations avec les meilleurs praticiens.',
       color: AppTheme.secondaryColor,
     ),
     OnboardingPage(
-      icon: FontAwesomeIcons.fileMedical,
+      icon: Icons.medical_services,
       title: 'Dossier Médical',
-      description: 'Accédez à votre historique médical complet en toute sécurité.',
-      color: AppTheme.accentColor,
+      description:
+          'Accédez à votre historique médical complet en toute sécurité.',
+      color: AppTheme.warningColor,
     ),
     OnboardingPage(
-      icon: FontAwesomeIcons.shieldHeart,
+      icon: Icons.medical_services,
       title: 'Sécurité Garantie',
-      description: 'Vos données sont protégées et cryptées selon les normes internationales.',
+      description:
+          'Vos données sont protégées et cryptées selon les normes internationales.',
       color: AppTheme.successColor,
     ),
   ];
@@ -132,7 +136,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     : 'Suivant',
                 onPressed: _onNextPressed,
                 icon: _currentPage == _pages.length - 1
-                    ? FontAwesomeIcons.arrowRight
+                    ? const Icon(Icons.medical_services)
                     : null,
               ),
             ),
@@ -155,26 +159,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               color: page.color.withOpacity(0.1),
               shape: BoxShape.circle,
             ),
-            child: Icon(
-              page.icon,
-              size: 70,
-              color: page.color,
-            ),
+            child: Icon(page.icon, size: 70, color: page.color),
           ),
           const SizedBox(height: 40),
           Text(
             page.title,
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 20),
           Text(
             page.description,
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: Colors.grey.shade600,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyLarge?.copyWith(color: Colors.grey.shade600),
             textAlign: TextAlign.center,
           ),
         ],

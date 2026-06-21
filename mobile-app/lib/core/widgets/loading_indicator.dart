@@ -7,12 +7,12 @@ class LoadingIndicator extends StatelessWidget {
   final bool isOverlay;
 
   const LoadingIndicator({
-    Key? key,
+    super.key,
     this.message,
     this.size,
     this.color,
     this.isOverlay = false,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -33,9 +33,9 @@ class LoadingIndicator extends StatelessWidget {
           const SizedBox(height: 16),
           Text(
             message!,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Colors.grey.shade600,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: Colors.grey.shade600),
             textAlign: TextAlign.center,
           ),
         ],
@@ -59,11 +59,11 @@ class LoadingOverlay extends StatelessWidget {
   final String? loadingMessage;
 
   const LoadingOverlay({
-    Key? key,
+    super.key,
     required this.child,
     this.isLoading = false,
     this.loadingMessage,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -87,12 +87,12 @@ class SkeletonLoader extends StatelessWidget {
   final Color? highlightColor;
 
   const SkeletonLoader({
-    Key? key,
+    super.key,
     required this.child,
     this.isLoading = false,
     this.baseColor,
     this.highlightColor,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -137,10 +137,7 @@ class _SkeletonContainerState extends State<_SkeletonContainer>
     _animation = Tween<double>(
       begin: -1.0,
       end: 1.0,
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeInOut,
-    ));
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
 
     _controller.repeat();
   }
@@ -156,11 +153,7 @@ class _SkeletonContainerState extends State<_SkeletonContainer>
     return ShaderMask(
       shaderCallback: (bounds) {
         return LinearGradient(
-          colors: [
-            widget.baseColor,
-            widget.highlightColor,
-            widget.baseColor,
-          ],
+          colors: [widget.baseColor, widget.highlightColor, widget.baseColor],
           stops: const [0.0, 0.5, 1.0],
           begin: Alignment(-1.0 + _animation.value, 0.0),
           end: Alignment(1.0 + _animation.value, 0.0),
@@ -177,11 +170,11 @@ class ListSkeletonLoader extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
 
   const ListSkeletonLoader({
-    Key? key,
+    super.key,
     this.itemCount = 5,
     this.itemHeight = 60,
     this.padding,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -208,11 +201,11 @@ class CardSkeletonLoader extends StatelessWidget {
   final EdgeInsetsGeometry? margin;
 
   const CardSkeletonLoader({
-    Key? key,
+    super.key,
     this.width,
     this.height = 120,
     this.margin,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -236,13 +229,13 @@ class GridSkeletonLoader extends StatelessWidget {
   final double? mainAxisSpacing;
 
   const GridSkeletonLoader({
-    Key? key,
+    super.key,
     this.crossAxisCount = 2,
     this.childAspectRatio = 1.0,
     this.itemCount = 6,
     this.crossAxisSpacing,
     this.mainAxisSpacing,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

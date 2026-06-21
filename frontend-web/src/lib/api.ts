@@ -434,3 +434,13 @@ class ApiClient {
 
 // Export de l'instance unique
 export const api = new ApiClient();
+export const apiClient = {
+  get: <T = any>(url: string) => fetchWithAuth<T>(url),
+  post: <T = any>(url: string, data?: unknown) =>
+    fetchWithAuth<T>(url, { method: 'POST', body: JSON.stringify(data ?? {}) }),
+  put: <T = any>(url: string, data?: unknown) =>
+    fetchWithAuth<T>(url, { method: 'PUT', body: JSON.stringify(data ?? {}) }),
+  patch: <T = any>(url: string, data?: unknown) =>
+    fetchWithAuth<T>(url, { method: 'PATCH', body: JSON.stringify(data ?? {}) }),
+  delete: <T = any>(url: string) => fetchWithAuth<T>(url, { method: 'DELETE' }),
+};

@@ -1,8 +1,8 @@
-import { WinstonModule } from 'nest-winston';
 import { ConfigService } from '@nestjs/config';
 import { format, transports, addColors } from 'winston';
-import DailyRotateFile from 'winston-daily-rotate-file';
-import 'winston-daily-rotate-file';
+import type TransportStream from 'winston-transport';
+import { WinstonModule } from 'nest-winston';
+import type { WinstonModuleOptions } from 'nest-winston';
 
 const colors = {
   error: 'red',
@@ -40,12 +40,12 @@ const customFormat = format.combine(
   }),
 );
 
-export const createLogger = () => {
+export const createLoggerOptions = (): WinstonModuleOptions => {
   const configService = new ConfigService();
   const isDevelopment = configService.get('NODE_ENV') === 'development';
   const isProduction = configService.get('NODE_ENV') === 'production';
 
-  const transportsArray = [
+  const transportsArray: TransportStream[] = [
     // Console transport for development
     new transports.Console({
       level: isDevelopment ? 'debug' : 'info',
@@ -55,88 +55,38 @@ export const createLogger = () => {
     }),
   ];
 
-  // File transports for production
   if (isProduction) {
-    // Error log file
     transportsArray.push(
-      new DailyRotateFile({
-        filename: 'logs/error-%DATE%.log',
-        datePattern: 'YYYY-MM-DD',
+      new transports.File({
+        filename: 'logs/error.log',
         level: 'error',
-        format: format.combine(
-          format.timestamp(),
-          format.errors({ stack: true }),
-          format.json(),
-        ),
+        format: format.combine(format.timestamp(), format.errors({ stack: true }), format.json()),
         handleExceptions: true,
         handleRejections: true,
-        maxSize: '20m',
-        maxFiles: '14d',
       }),
-    );
-
-    // Combined log file
-    transportsArray.push(
-      new DailyRotateFile({
-        filename: 'logs/combined-%DATE%.log',
-        datePattern: 'YYYY-MM-DD',
-        format: format.combine(
-          format.timestamp(),
-          format.errors({ stack: true }),
-          format.json(),
-        ),
-        maxSize: '20m',
-        maxFiles: '14d',
-      }),
-    );
-
-    // Audit log file (for security events)
-    transportsArray.push(
-      new DailyRotateFile({
-        filename: 'logs/audit-%DATE%.log',
-        datePattern: 'YYYY-MM-DD',
-        level: 'info',
-        format: format.combine(
-          format.timestamp(),
-          format.json(),
-        ),
-        maxSize: '20m',
-        maxFiles: '30d',
-        defaultMeta: { service: 'audit' },
-      }),
-    );
-
-    // Performance log file
-    transportsArray.push(
-      new DailyRotateFile({
-        filename: 'logs/performance-%DATE%.log',
-        datePattern: 'YYYY-MM-DD',
-        level: 'info',
-        format: format.combine(
-          format.timestamp(),
-          format.json(),
-        ),
-        maxSize: '20m',
-        maxFiles: '7d',
-        defaultMeta: { service: 'performance' },
+      new transports.File({
+        filename: 'logs/combined.log',
+        format: format.combine(format.timestamp(), format.errors({ stack: true }), format.json()),
       }),
     );
   }
 
-  return WinstonModule.createLogger({
+  return {
     level: isDevelopment ? 'debug' : 'info',
     format: customFormat,
     transports: transportsArray,
     exitOnError: false,
     silent: false,
-  });
+  };
 };
+
+export const createLogger = () => WinstonModule.createLogger(createLoggerOptions());
 
 export class LoggerService {
   private logger: any;
 
   constructor() {
-    this.logger = createLogger();
+    this.logger = WinstonModule.createLogger(createLoggerOptions());
   }
 
   // Standard logging methods
@@ -218,7 +168,7 @@ export class LoggerService {
   }
 
   // Authentication logging
-  auth(action: string, userId?: string, email?: string, ip?: string, success: boolean, meta?: any) {
+  auth(action: string, success: boolean, userId?: string, email?: string, ip?: string, meta?: any) {
     this.logger.info(`AUTH: ${action}`, {
       service: 'auth',
       action,

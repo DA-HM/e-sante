@@ -1,5 +1,4 @@
 import { v4 as uuidv4 } from 'uuid';
-import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 
 /**
@@ -38,14 +37,24 @@ export const generateSecureToken = (length: number = 32): string => {
  * Hash un mot de passe avec bcrypt
  */
 export const hashPassword = async (password: string, rounds: number = 12): Promise<string> => {
-  return bcrypt.hash(password, rounds);
+  const salt = crypto.randomBytes(16).toString('hex');
+  const iterations = Math.max(rounds * 10000, 100000);
+  const hash = crypto.pbkdf2Sync(password, salt, iterations, 64, 'sha512').toString('hex');
+  return `pbkdf2$${iterations}$${salt}$${hash}`;
 };
 
 /**
  * Vérifie un mot de passe avec bcrypt
  */
 export const verifyPassword = async (password: string, hash: string): Promise<boolean> => {
-  return bcrypt.compare(password, hash);
+  const [algorithm, iterationValue, salt, storedHash] = hash.split('$');
+  if (algorithm !== 'pbkdf2' || !iterationValue || !salt || !storedHash) {
+    return false;
+  }
+
+  const iterations = Number(iterationValue);
+  const candidate = crypto.pbkdf2Sync(password, salt, iterations, 64, 'sha512').toString('hex');
+  return crypto.timingSafeEqual(Buffer.from(candidate, 'hex'), Buffer.from(storedHash, 'hex'));
 };
 
 /**
@@ -258,7 +267,8 @@ export const hmacSha256 = (data: string, secret: string): string => {
  */
 export const encrypt = (data: string, key: string): { encrypted: string; iv: string; tag: string } => {
   const iv = crypto.randomBytes(16);
-  const cipher = crypto.createCipher('aes-256-gcm', key);
+  const normalizedKey = crypto.createHash('sha256').update(key).digest();
+  const cipher = crypto.createCipheriv('aes-256-gcm', normalizedKey, iv);
   cipher.setAAD(Buffer.from('e-sante-niger', 'utf8'));
   
   let encrypted = cipher.update(data, 'utf8', 'hex');
@@ -277,7 +287,12 @@ export const encrypt = (data: string, key: string): { encrypted: string; iv: str
  * Déchiffre des données avec AES-256-GCM
  */
 export const decrypt = (encryptedData: { encrypted: string; iv: string; tag: string }, key: string): string => {
-  const decipher = crypto.createDecipher('aes-256-gcm', key);
+  const normalizedKey = crypto.createHash('sha256').update(key).digest();
+  const decipher = crypto.createDecipheriv(
+    'aes-256-gcm',
+    normalizedKey,
+    Buffer.from(encryptedData.iv, 'hex'),
+  );
   decipher.setAAD(Buffer.from('e-sante-niger', 'utf8'));
   decipher.setAuthTag(Buffer.from(encryptedData.tag, 'hex'));
   

@@ -17,7 +17,7 @@ class CustomButton extends StatelessWidget {
   final bool isTextButton;
 
   const CustomButton({
-    Key? key,
+    super.key,
     required this.text,
     required this.onPressed,
     this.isLoading = false,
@@ -32,7 +32,7 @@ class CustomButton extends StatelessWidget {
     this.icon,
     this.isOutlined = false,
     this.isTextButton = false,
-  }) : super(key: key);
+  });
 
   factory CustomButton.primary({
     required String text,
@@ -99,7 +99,8 @@ class CustomButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final effectiveBackgroundColor = backgroundColor ??
+    final effectiveBackgroundColor =
+        backgroundColor ??
         (isOutlined ? Colors.transparent : theme.primaryColor);
     final effectiveForegroundColor =
         foregroundColor ?? (isOutlined ? theme.primaryColor : Colors.white);
@@ -135,9 +136,7 @@ class CustomButton extends StatelessWidget {
           backgroundColor: effectiveBackgroundColor,
           foregroundColor: effectiveForegroundColor,
           padding: effectivePadding,
-          shape: RoundedRectangleBorder(
-            borderRadius: effectiveBorderRadius,
-          ),
+          shape: RoundedRectangleBorder(borderRadius: effectiveBorderRadius),
           side: BorderSide(color: effectiveForegroundColor),
           minimumSize: Size(width ?? 0, height ?? 48),
         ),
@@ -151,9 +150,7 @@ class CustomButton extends StatelessWidget {
         backgroundColor: effectiveBackgroundColor,
         foregroundColor: effectiveForegroundColor,
         padding: effectivePadding,
-        shape: RoundedRectangleBorder(
-          borderRadius: effectiveBorderRadius,
-        ),
+        shape: RoundedRectangleBorder(borderRadius: effectiveBorderRadius),
         minimumSize: Size(width ?? 0, height ?? 48),
       ),
       child: buttonChild,
@@ -221,7 +218,7 @@ class CustomIconButton extends StatelessWidget {
   final String? tooltip;
 
   const CustomIconButton({
-    Key? key,
+    super.key,
     required this.icon,
     required this.onPressed,
     this.isLoading = false,
@@ -231,7 +228,7 @@ class CustomIconButton extends StatelessWidget {
     this.size = 48,
     this.iconSize,
     this.tooltip,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -246,15 +243,12 @@ class CustomIconButton extends StatelessWidget {
             height: effectiveIconSize,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              valueColor:
-                  AlwaysStoppedAnimation<Color>(effectiveForegroundColor),
+              valueColor: AlwaysStoppedAnimation<Color>(
+                effectiveForegroundColor,
+              ),
             ),
           )
-        : Icon(
-            icon,
-            size: effectiveIconSize,
-            color: effectiveForegroundColor,
-          );
+        : Icon(icon, size: effectiveIconSize, color: effectiveForegroundColor);
 
     IconButton button = IconButton(
       onPressed: isDisabled || isLoading ? null : onPressed,
@@ -264,17 +258,12 @@ class CustomIconButton extends StatelessWidget {
         foregroundColor: effectiveForegroundColor,
         minimumSize: Size(size, size),
         maximumSize: Size(size, size),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
 
     if (tooltip != null) {
-      return Tooltip(
-        message: tooltip!,
-        child: button,
-      );
+      return Tooltip(message: tooltip!, child: button);
     }
 
     return button;
@@ -291,7 +280,7 @@ class CustomFloatingActionButton extends StatelessWidget {
   final Color? foregroundColor;
 
   const CustomFloatingActionButton({
-    Key? key,
+    super.key,
     required this.icon,
     required this.onPressed,
     this.isLoading = false,
@@ -299,7 +288,7 @@ class CustomFloatingActionButton extends StatelessWidget {
     this.tooltip,
     this.backgroundColor,
     this.foregroundColor,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -313,14 +302,12 @@ class CustomFloatingActionButton extends StatelessWidget {
             height: 24,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              valueColor:
-                  AlwaysStoppedAnimation<Color>(effectiveForegroundColor),
+              valueColor: AlwaysStoppedAnimation<Color>(
+                effectiveForegroundColor,
+              ),
             ),
           )
-        : Icon(
-            icon,
-            color: effectiveForegroundColor,
-          );
+        : Icon(icon, color: effectiveForegroundColor);
 
     FloatingActionButton fab = FloatingActionButton(
       onPressed: isDisabled || isLoading ? null : onPressed,
@@ -330,10 +317,7 @@ class CustomFloatingActionButton extends StatelessWidget {
     );
 
     if (tooltip != null) {
-      return Tooltip(
-        message: tooltip!,
-        child: fab,
-      );
+      return Tooltip(message: tooltip!, child: fab);
     }
 
     return fab;
@@ -352,7 +336,7 @@ class CustomChip extends StatelessWidget {
   final VoidCallback? onDeleted;
 
   const CustomChip({
-    Key? key,
+    super.key,
     required this.label,
     this.onPressed,
     this.isSelected = false,
@@ -362,7 +346,7 @@ class CustomChip extends StatelessWidget {
     this.avatar,
     this.isDeletable = false,
     this.onDeleted,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -377,10 +361,7 @@ class CustomChip extends StatelessWidget {
     Widget chip = RawChip(
       label: Text(
         label,
-        style: TextStyle(
-          color: effectiveTextColor,
-          fontSize: 14,
-        ),
+        style: TextStyle(color: effectiveTextColor, fontSize: 14),
       ),
       avatar: avatar,
       backgroundColor: effectiveBackgroundColor,
@@ -390,26 +371,18 @@ class CustomChip extends StatelessWidget {
           ? BorderSide(color: selectedColor ?? theme.primaryColor)
           : BorderSide(color: Colors.grey.shade300),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
     );
 
     if (onPressed != null) {
-      chip = GestureDetector(
-        onTap: onPressed,
-        child: chip,
-      );
+      chip = GestureDetector(onTap: onPressed, child: chip);
     }
 
     if (isDeletable && onDeleted != null) {
       chip = InputChip(
         label: Text(
           label,
-          style: TextStyle(
-            color: effectiveTextColor,
-            fontSize: 14,
-          ),
+          style: TextStyle(color: effectiveTextColor, fontSize: 14),
         ),
         avatar: avatar,
         backgroundColor: effectiveBackgroundColor,
@@ -417,9 +390,7 @@ class CustomChip extends StatelessWidget {
         deleteIconColor: effectiveTextColor,
         onDeleted: onDeleted,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       );
     }
 

@@ -8,10 +8,10 @@ class NotificationsWidget extends StatelessWidget {
   final Function(String) onNotificationSelected;
 
   const NotificationsWidget({
-    Key? key,
+    super.key,
     required this.notifications,
     required this.onNotificationSelected,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -40,9 +40,9 @@ class NotificationsWidget extends StatelessWidget {
             children: [
               Text(
                 'Notifications',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
               TextButton(
                 onPressed: () {
@@ -51,8 +51,8 @@ class NotificationsWidget extends StatelessWidget {
                 child: Text(
                   'Voir tout',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).primaryColor,
-                      ),
+                    color: Theme.of(context).primaryColor,
+                  ),
                 ),
               ),
             ],
@@ -82,8 +82,8 @@ class NotificationsWidget extends StatelessWidget {
                 child: Text(
                   'Voir ${notifications.length - 5} autres notifications',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).primaryColor,
-                      ),
+                    color: Theme.of(context).primaryColor,
+                  ),
                 ),
               ),
             ),
@@ -110,23 +110,23 @@ class NotificationsWidget extends StatelessWidget {
       child: Column(
         children: [
           IconWidget.fa(
-            FontAwesomeIcons.bellSlash as IconData,
+            Icons.medical_services as IconData,
             size: 48,
             color: Colors.grey.shade400,
           ),
           const SizedBox(height: 16),
           Text(
             'Aucune notification',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: Colors.grey.shade600,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(color: Colors.grey.shade600),
           ),
           const SizedBox(height: 8),
           Text(
             'Vous n\'avez aucune nouvelle notification.',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Colors.grey.shade500,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: Colors.grey.shade500),
             textAlign: TextAlign.center,
           ),
         ],
@@ -140,10 +140,10 @@ class _NotificationItem extends StatelessWidget {
   final VoidCallback onTap;
 
   const _NotificationItem({
-    Key? key,
+    super.key,
     required this.notification,
     required this.onTap,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -191,15 +191,15 @@ class _NotificationItem extends StatelessWidget {
                       Expanded(
                         child: Text(
                           title,
-                          style:
-                              Theme.of(context).textTheme.titleSmall?.copyWith(
-                                    fontWeight: isRead
-                                        ? FontWeight.normal
-                                        : FontWeight.w600,
-                                    color: isRead
-                                        ? Colors.grey.shade700
-                                        : Colors.black87,
-                                  ),
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(
+                                fontWeight: isRead
+                                    ? FontWeight.normal
+                                    : FontWeight.w600,
+                                color: isRead
+                                    ? Colors.grey.shade700
+                                    : Colors.black87,
+                              ),
                         ),
                       ),
                       if (!isRead)
@@ -217,8 +217,8 @@ class _NotificationItem extends StatelessWidget {
                   Text(
                     message,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Colors.grey.shade600,
-                        ),
+                      color: Colors.grey.shade600,
+                    ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -226,7 +226,7 @@ class _NotificationItem extends StatelessWidget {
                   Row(
                     children: [
                       IconWidget.fa(
-                        FontAwesomeIcons.clock as IconData,
+                        Icons.medical_services as IconData,
                         size: 12,
                         color: Colors.grey.shade500,
                       ),
@@ -234,8 +234,8 @@ class _NotificationItem extends StatelessWidget {
                       Text(
                         time,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Colors.grey.shade500,
-                            ),
+                          color: Colors.grey.shade500,
+                        ),
                       ),
                     ],
                   ),
@@ -243,7 +243,7 @@ class _NotificationItem extends StatelessWidget {
               ),
             ),
             IconWidget.fa(
-              FontAwesomeIcons.chevronRight as IconData,
+              Icons.medical_services as IconData,
               size: 16,
               color: Colors.grey.shade400,
             ),
@@ -253,24 +253,24 @@ class _NotificationItem extends StatelessWidget {
     );
   }
 
-  Widget _getIconForType(String type) {
+  IconData _getIconForType(String type) {
     switch (type.toLowerCase()) {
       case 'message':
-        return FaIcon(FontAwesomeIcons.envelope);
+        return Icons.medical_services;
       case 'appointment':
-        return FaIcon(FontAwesomeIcons.calendarCheck);
+        return Icons.medical_services;
       case 'prescription':
-        return FaIcon(FontAwesomeIcons.prescription);
+        return Icons.medical_services;
       case 'lab_result':
-        return FaIcon(FontAwesomeIcons.vial);
+        return Icons.medical_services;
       case 'emergency':
-        return FaIcon(FontAwesomeIcons.truckMedical);
+        return Icons.medical_services;
       case 'system':
-        return FaIcon(FontAwesomeIcons.gear);
+        return Icons.medical_services;
       case 'reminder':
-        return FaIcon(FontAwesomeIcons.bell);
+        return Icons.medical_services;
       default:
-        return FaIcon(FontAwesomeIcons.circleInfo);
+        return Icons.medical_services;
     }
   }
 

@@ -4,7 +4,7 @@ import { NFCService } from './nfc.service';
 import { JwtAuthGuard } from '../apps/auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../apps/auth/guards/roles.guard';
 import { Roles } from '../apps/auth/decorators/roles.decorator';
-import { UserRole } from '@e-sante/shared';
+import { UserRole } from '../common/enums';
 
 @ApiTags('NFC')
 @Controller('nfc')
@@ -19,7 +19,7 @@ export class NFCController {
   @ApiResponse({ status: 201, description: 'Carte NFC créée avec succès' })
   async createCard(
     @Body() data: { patientId: string; pin?: string },
-  ) {
+  ): Promise<any> {
     return this.nfcService.createCard(data.patientId, data.pin);
   }
 
@@ -30,7 +30,7 @@ export class NFCController {
   async activateCard(
     @Param('id') cardId: string,
     @Body() data: { pin?: string },
-  ) {
+  ): Promise<any> {
     return this.nfcService.activateCard(cardId, data.pin);
   }
 
@@ -49,7 +49,7 @@ export class NFCController {
   async replaceCard(
     @Param('id') oldCardId: string,
     @Body() data: { reason: string },
-  ) {
+  ): Promise<any> {
     return this.nfcService.replaceCard(oldCardId, data.reason);
   }
 

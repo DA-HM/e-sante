@@ -47,7 +47,7 @@ class AuthFailure extends AuthState {
   const AuthFailure({required this.message, this.errorCode});
 
   @override
-  List<Object> get props => [message, if (errorCode != null) errorCode];
+  List<Object> get props => [message, ?errorCode];
 
   @override
   String toString() => 'AuthFailure(message: $message, errorCode: $errorCode)';

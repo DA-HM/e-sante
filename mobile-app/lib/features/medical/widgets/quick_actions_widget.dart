@@ -8,10 +8,10 @@ class QuickActionsWidget extends StatelessWidget {
   final Function(String) onActionSelected;
 
   const QuickActionsWidget({
-    Key? key,
+    super.key,
     required this.userRole,
     required this.onActionSelected,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -35,9 +35,9 @@ class QuickActionsWidget extends StatelessWidget {
         children: [
           Text(
             'Actions Rapides',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 16),
           GridView.builder(
@@ -70,25 +70,25 @@ class QuickActionsWidget extends StatelessWidget {
       case 'doctor':
         return [
           {
-            'icon': FontAwesomeIcons.calendarPlus,
+            'icon': Icons.medical_services,
             'label': 'Rendez-vous',
             'action': 'appointment',
             'color': Colors.blue,
           },
           {
-            'icon': FontAwesomeIcons.capsules,
+            'icon': Icons.medical_services,
             'label': 'Prescription',
             'action': 'prescription',
             'color': Colors.green,
           },
           {
-            'icon': FontAwesomeIcons.vial,
+            'icon': Icons.medical_services,
             'label': 'Labo',
             'action': 'lab_results',
             'color': Colors.orange,
           },
           {
-            'icon': FontAwesomeIcons.userInjured,
+            'icon': Icons.medical_services,
             'label': 'Patients',
             'action': 'patients',
             'color': Colors.purple,
@@ -97,25 +97,25 @@ class QuickActionsWidget extends StatelessWidget {
       case 'patient':
         return [
           {
-            'icon': FontAwesomeIcons.calendarCheck,
+            'icon': Icons.medical_services,
             'label': 'Mes RDV',
             'action': 'my_appointments',
             'color': Colors.blue,
           },
           {
-            'icon': FontAwesomeIcons.prescription,
+            'icon': Icons.medical_services,
             'label': 'Ordonnances',
             'action': 'my_prescriptions',
             'color': Colors.green,
           },
           {
-            'icon': FontAwesomeIcons.flask,
+            'icon': Icons.medical_services,
             'label': 'Résultats',
             'action': 'my_lab_results',
             'color': Colors.orange,
           },
           {
-            'icon': FontAwesomeIcons.phoneVolume,
+            'icon': Icons.medical_services,
             'label': 'Urgence',
             'action': 'emergency',
             'color': Colors.red,
@@ -124,25 +124,25 @@ class QuickActionsWidget extends StatelessWidget {
       case 'pharmacist':
         return [
           {
-            'icon': FontAwesomeIcons.prescription,
+            'icon': Icons.medical_services,
             'label': 'Ordonnances',
             'action': 'prescriptions',
             'color': Colors.green,
           },
           {
-            'icon': FontAwesomeIcons.pills,
+            'icon': Icons.medical_services,
             'label': 'Stock',
             'action': 'inventory',
             'color': Colors.blue,
           },
           {
-            'icon': FontAwesomeIcons.truck,
+            'icon': Icons.medical_services,
             'label': 'Livraisons',
             'action': 'deliveries',
             'color': Colors.orange,
           },
           {
-            'icon': FontAwesomeIcons.chartLine,
+            'icon': Icons.medical_services,
             'label': 'Rapports',
             'action': 'reports',
             'color': Colors.purple,
@@ -151,25 +151,25 @@ class QuickActionsWidget extends StatelessWidget {
       case 'lab_technician':
         return [
           {
-            'icon': FontAwesomeIcons.vial,
+            'icon': Icons.medical_services,
             'label': 'Analyses',
             'action': 'analyses',
             'color': Colors.blue,
           },
           {
-            'icon': FontAwesomeIcons.microscope,
+            'icon': Icons.medical_services,
             'label': 'Labo',
             'action': 'laboratory',
             'color': Colors.green,
           },
           {
-            'icon': FontAwesomeIcons.fileMedical,
+            'icon': Icons.medical_services,
             'label': 'Résultats',
             'action': 'results',
             'color': Colors.orange,
           },
           {
-            'icon': FontAwesomeIcons.calendarAlt,
+            'icon': Icons.medical_services,
             'label': 'Planning',
             'action': 'schedule',
             'color': Colors.purple,
@@ -178,25 +178,25 @@ class QuickActionsWidget extends StatelessWidget {
       default:
         return [
           {
-            'icon': FontAwesomeIcons.home,
+            'icon': Icons.medical_services,
             'label': 'Accueil',
             'action': 'home',
             'color': Colors.blue,
           },
           {
-            'icon': FontAwesomeIcons.user,
+            'icon': Icons.medical_services,
             'label': 'Profil',
             'action': 'profile',
             'color': Colors.green,
           },
           {
-            'icon': FontAwesomeIcons.cog,
+            'icon': Icons.medical_services,
             'label': 'Paramètres',
             'action': 'settings',
             'color': Colors.orange,
           },
           {
-            'icon': FontAwesomeIcons.bell,
+            'icon': Icons.medical_services,
             'label': 'Notifications',
             'action': 'notifications',
             'color': Colors.purple,
@@ -213,12 +213,12 @@ class _ActionItem extends StatelessWidget {
   final VoidCallback onTap;
 
   const _ActionItem({
-    Key? key,
+    super.key,
     required this.icon,
     required this.label,
     required this.color,
     required this.onTap,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -229,26 +229,19 @@ class _ActionItem extends StatelessWidget {
         decoration: BoxDecoration(
           color: color.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(AppConstants.borderRadius),
-          border: Border.all(
-            color: color.withValues(alpha: 0.2),
-            width: 1,
-          ),
+          border: Border.all(color: color.withValues(alpha: 0.2), width: 1),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            IconWidget.fa(
-              icon,
-              size: 24,
-              color: color,
-            ),
+            IconWidget.fa(icon, size: 24, color: color),
             const SizedBox(height: 8),
             Text(
               label,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: color,
-                    fontWeight: FontWeight.w600,
-                  ),
+                color: color,
+                fontWeight: FontWeight.w600,
+              ),
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,

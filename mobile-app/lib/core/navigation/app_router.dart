@@ -121,19 +121,19 @@ class AppRouter {
             builder: (context, state) => const AppointmentsScreen(),
             routes: [
               GoRoute(
-                path: '/booking',
+                path: 'booking',
                 name: 'appointment-booking',
                 builder: (context, state) {
-                  final doctorId = state.uri.queryParameters['doctorId'];
-                  return AppointmentBookingScreen(doctorId: doctorId);
+                  final doctor = state.extra as Map<String, dynamic>?;
+                  return AppointmentBookingScreen(doctor: doctor ?? {});
                 },
               ),
               GoRoute(
-                path: '/doctor/:doctorId',
+                path: 'doctor/:doctorId',
                 name: 'doctor-details',
                 builder: (context, state) {
-                  final doctorId = state.pathParameters['doctorId']!;
-                  return DoctorDetailsScreen(doctorId: doctorId);
+                  final doctor = state.extra as Map<String, dynamic>?;
+                  return DoctorDetailsScreen(doctor: doctor ?? {});
                 },
               ),
             ],
@@ -146,11 +146,13 @@ class AppRouter {
             builder: (context, state) => const PrescriptionsScreen(),
             routes: [
               GoRoute(
-                path: '/:prescriptionId',
+                path: ':prescriptionId',
                 name: 'prescription-details',
                 builder: (context, state) {
-                  final prescriptionId = state.pathParameters['prescriptionId']!;
-                  return PrescriptionDetailsScreen(prescriptionId: prescriptionId);
+                  final prescription = state.extra as Map<String, dynamic>?;
+                  return PrescriptionDetailsScreen(
+                    prescription: prescription ?? const {},
+                  );
                 },
               ),
             ],
@@ -163,11 +165,11 @@ class AppRouter {
             builder: (context, state) => const LabResultsScreen(),
             routes: [
               GoRoute(
-                path: '/:resultId',
+                path: ':resultId',
                 name: 'lab-result-details',
                 builder: (context, state) {
-                  final resultId = state.pathParameters['resultId']!;
-                  return LabResultDetailsScreen(resultId: resultId);
+                  final labResult = state.extra as Map<String, dynamic>?;
+                  return LabResultDetailsScreen(labResult: labResult ?? {});
                 },
               ),
             ],
@@ -180,11 +182,13 @@ class AppRouter {
             builder: (context, state) => const MedicalRecordsScreen(),
             routes: [
               GoRoute(
-                path: '/:recordId',
+                path: ':recordId',
                 name: 'medical-record-details',
                 builder: (context, state) {
-                  final recordId = state.pathParameters['recordId']!;
-                  return MedicalRecordDetailsScreen(recordId: recordId);
+                  final medicalRecord = state.extra as Map<String, dynamic>?;
+                  return MedicalRecordDetailsScreen(
+                    medicalRecord: medicalRecord ?? {},
+                  );
                 },
               ),
             ],
@@ -212,47 +216,47 @@ class AppRouter {
         builder: (context, state) => const SettingsScreen(),
         routes: [
           GoRoute(
-            path: '/notifications',
+            path: 'notifications',
             name: 'settings-notifications',
             builder: (context, state) => const NotificationsScreen(),
           ),
           GoRoute(
-            path: '/health-metrics',
+            path: 'health-metrics',
             name: 'settings-health-metrics',
             builder: (context, state) => const HealthMetricsScreen(),
           ),
           GoRoute(
-            path: '/medication-reminder',
+            path: 'medication-reminder',
             name: 'settings-medication-reminder',
             builder: (context, state) => const MedicationReminderScreen(),
           ),
           GoRoute(
-            path: '/insurance',
+            path: 'insurance',
             name: 'settings-insurance',
             builder: (context, state) => const InsuranceScreen(),
           ),
           GoRoute(
-            path: '/payment',
+            path: 'payment',
             name: 'settings-payment',
             builder: (context, state) => const PaymentScreen(),
           ),
           GoRoute(
-            path: '/help-support',
+            path: 'help-support',
             name: 'settings-help-support',
             builder: (context, state) => const HelpSupportScreen(),
           ),
           GoRoute(
-            path: '/about',
+            path: 'about',
             name: 'settings-about',
             builder: (context, state) => const AboutScreen(),
           ),
           GoRoute(
-            path: '/privacy-policy',
+            path: 'privacy-policy',
             name: 'settings-privacy-policy',
             builder: (context, state) => const PrivacyPolicyScreen(),
           ),
           GoRoute(
-            path: '/terms-of-service',
+            path: 'terms-of-service',
             name: 'settings-terms-of-service',
             builder: (context, state) => const TermsOfServiceScreen(),
           ),
@@ -269,8 +273,8 @@ class AppRouter {
         path: '/chat/:userId',
         name: 'chat',
         builder: (context, state) {
-          final userId = state.pathParameters['userId']!;
-          return ChatScreen(userId: userId);
+          final doctor = state.extra as Map<String, dynamic>?;
+          return ChatScreen(doctor: doctor);
         },
       ),
 
@@ -278,8 +282,8 @@ class AppRouter {
         path: '/video-call/:callId',
         name: 'video-call',
         builder: (context, state) {
-          final callId = state.pathParameters['callId']!;
-          return VideoCallScreen(callId: callId);
+          final doctor = state.extra as Map<String, dynamic>?;
+          return VideoCallScreen(doctor: doctor);
         },
       ),
     ],
@@ -296,7 +300,7 @@ class AppRouter {
 class MainNavigationScreen extends StatefulWidget {
   final Widget child;
 
-  const MainNavigationScreen({Key? key, required this.child}) : super(key: key);
+  const MainNavigationScreen({super.key, required this.child});
 
   @override
   State<MainNavigationScreen> createState() => _MainNavigationScreenState();
@@ -362,7 +366,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   }
 
   int _getCurrentIndex(BuildContext context) {
-    final location = GoRouter.of(context).location;
+    final location = GoRouter.of(context).state.uri.toString();
     for (int i = 0; i < _navigationItems.length; i++) {
       if (location.startsWith(_navigationItems[i].route)) {
         return i;
@@ -388,7 +392,7 @@ class NavigationItem {
 class ErrorScreen extends StatelessWidget {
   final Exception? error;
 
-  const ErrorScreen({Key? key, this.error}) : super(key: key);
+  const ErrorScreen({super.key, this.error});
 
   @override
   Widget build(BuildContext context) {
@@ -400,18 +404,11 @@ class ErrorScreen extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(
-                Icons.error_outline,
-                size: 64,
-                color: Colors.red,
-              ),
+              const Icon(Icons.error_outline, size: 64, color: Colors.red),
               const SizedBox(height: 16),
               const Text(
                 'Une erreur est survenue',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
               Text(
@@ -474,20 +471,32 @@ class NavigationHelpers {
     context.go('${AppRouter.appointments}/doctor/$doctorId');
   }
 
-  static void navigateToAppointmentBooking(BuildContext context, {String? doctorId}) {
+  static void navigateToAppointmentBooking(
+    BuildContext context, {
+    String? doctorId,
+  }) {
     final query = doctorId != null ? '?doctorId=$doctorId' : '';
     context.go('${AppRouter.appointments}/booking$query');
   }
 
-  static void navigateToPrescriptionDetails(BuildContext context, String prescriptionId) {
+  static void navigateToPrescriptionDetails(
+    BuildContext context,
+    String prescriptionId,
+  ) {
     context.go('${AppRouter.prescriptions}/$prescriptionId');
   }
 
-  static void navigateToLabResultDetails(BuildContext context, String resultId) {
+  static void navigateToLabResultDetails(
+    BuildContext context,
+    String resultId,
+  ) {
     context.go('${AppRouter.labResults}/$resultId');
   }
 
-  static void navigateToMedicalRecordDetails(BuildContext context, String recordId) {
+  static void navigateToMedicalRecordDetails(
+    BuildContext context,
+    String recordId,
+  ) {
     context.go('${AppRouter.medicalRecords}/$recordId');
   }
 

@@ -9,13 +9,13 @@ class IconWidget extends StatelessWidget {
   final String? semanticLabel;
 
   const IconWidget({
-    Key? key,
+    super.key,
     this.iconData,
     this.faIcon,
     this.size,
     this.color,
     this.semanticLabel,
-  }) : super(key: key);
+  });
 
   factory IconWidget.fa(
     IconData faIcon, {
@@ -48,7 +48,7 @@ class IconWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (faIcon != null) {
-      return FaIcon(
+      return Icon(
         faIcon,
         size: size,
         color: color,
@@ -71,21 +71,13 @@ class IconWidget extends StatelessWidget {
 
 // Extension methods for easier usage
 extension IconExtension on IconData {
-  IconWidget toFaIcon({double? size, Color? color}) {
-    return IconWidget.fa(
-      this,
-      size: size,
-      color: color,
-    );
+  IconWidget toIcon({double? size, Color? color}) {
+    return IconWidget.fa(this, size: size, color: color);
   }
 }
 
 extension MaterialIconExtension on IconData {
   IconWidget toMaterialIcon({double? size, Color? color}) {
-    return IconWidget.material(
-      this,
-      size: size,
-      color: color,
-    );
+    return IconWidget.material(this, size: size, color: color);
   }
 }

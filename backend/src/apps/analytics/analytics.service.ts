@@ -9,7 +9,43 @@ export class AnalyticsService {
       appointmentsToday: 24,
       completedAppointments: 18,
       activePrescriptions: 156,
+      pendingLabResults: 12,
+      emergencyCases: 0,
       systemUptime: 99.9,
+    };
+  }
+
+  async getRecentActivities(limit = 10) {
+    return [
+      {
+        id: 1,
+        type: 'patient',
+        title: 'Nouveau dossier patient',
+        description: 'Un dossier medical a ete cree',
+        time: 'Il y a 15 minutes',
+        color: 'text-blue-600',
+      },
+      {
+        id: 2,
+        type: 'appointment',
+        title: 'Rendez-vous confirme',
+        description: 'Une consultation a ete confirmee',
+        time: 'Il y a 35 minutes',
+        color: 'text-green-600',
+      },
+    ].slice(0, Number(limit) || 10);
+  }
+
+  async getHealthCenterReports(query: Record<string, unknown>) {
+    return {
+      filters: query,
+      generatedAt: new Date(),
+      centers: [],
+      totals: {
+        patients: 0,
+        appointments: 0,
+        prescriptions: 0,
+      },
     };
   }
 

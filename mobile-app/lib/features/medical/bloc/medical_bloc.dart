@@ -21,6 +21,16 @@ class LoadMedicalRecords extends MedicalEvent {}
 
 class RefreshMedicalData extends MedicalEvent {}
 
+class SearchMedicalData extends MedicalEvent {
+  final String query;
+  final String filter;
+
+  const SearchMedicalData({required this.query, required this.filter});
+
+  @override
+  List<Object> get props => [query, filter];
+}
+
 // States
 abstract class MedicalState extends Equatable {
   const MedicalState();
@@ -109,6 +119,17 @@ class MedicalRecordsLoaded extends MedicalState {
   List<Object> get props => [records];
 }
 
+class MedicalSearchLoading extends MedicalState {}
+
+class MedicalSearchLoaded extends MedicalState {
+  final List<Map<String, dynamic>> results;
+
+  const MedicalSearchLoaded(this.results);
+
+  @override
+  List<Object> get props => [results];
+}
+
 // BLoC
 class MedicalBloc extends Bloc<MedicalEvent, MedicalState> {
   MedicalBloc() : super(MedicalInitial()) {
@@ -118,6 +139,7 @@ class MedicalBloc extends Bloc<MedicalEvent, MedicalState> {
     on<LoadLabResults>(_onLoadLabResults);
     on<LoadMedicalRecords>(_onLoadMedicalRecords);
     on<RefreshMedicalData>(_onRefreshMedicalData);
+    on<SearchMedicalData>(_onSearchMedicalData);
   }
 
   Future<void> _onLoadDashboardData(
@@ -299,5 +321,39 @@ class MedicalBloc extends Bloc<MedicalEvent, MedicalState> {
   ) async {
     // Refresh all data by loading dashboard again
     add(LoadDashboardData());
+  }
+
+  Future<void> _onSearchMedicalData(
+    SearchMedicalData event,
+    Emitter<MedicalState> emit,
+  ) async {
+    emit(MedicalSearchLoading());
+
+    try {
+      await Future.delayed(const Duration(milliseconds: 300));
+      final query = event.query.toLowerCase();
+      final results = <Map<String, dynamic>>[
+        {
+          'id': '1',
+          'type': 'doctor',
+          'title': 'Dr. Abdoulaye',
+          'subtitle': 'Medecine generale',
+        },
+        {
+          'id': '2',
+          'type': 'service',
+          'title': 'Consultation video',
+          'subtitle': 'Teleconsultation',
+        },
+      ].where((item) {
+        final title = (item['title'] as String).toLowerCase();
+        final subtitle = (item['subtitle'] as String).toLowerCase();
+        return title.contains(query) || subtitle.contains(query);
+      }).toList();
+
+      emit(MedicalSearchLoaded(results));
+    } catch (e) {
+      emit(MedicalError('Erreur lors de la recherche: $e'));
+    }
   }
 }

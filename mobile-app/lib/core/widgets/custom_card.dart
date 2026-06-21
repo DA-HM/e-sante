@@ -13,7 +13,7 @@ class CustomCard extends StatelessWidget {
   final bool isClickable;
 
   const CustomCard({
-    Key? key,
+    super.key,
     required this.child,
     this.padding,
     this.margin,
@@ -24,7 +24,7 @@ class CustomCard extends StatelessWidget {
     this.border,
     this.onTap,
     this.isClickable = false,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +34,7 @@ class CustomCard extends StatelessWidget {
       elevation: elevation ?? 2,
       shape: RoundedRectangleBorder(
         borderRadius: borderRadius ?? BorderRadius.circular(12),
-        side: border ?? const BorderSide(),
+        side: border?.top ?? BorderSide.none,
       ),
       child: Padding(
         padding: padding ?? const EdgeInsets.all(16),
@@ -63,14 +63,14 @@ class CustomCardHeader extends StatelessWidget {
   final MainAxisAlignment? mainAxisAlignment;
 
   const CustomCardHeader({
-    Key? key,
+    super.key,
     this.title,
     this.subtitle,
     this.leading,
     this.trailing,
     this.crossAxisAlignment,
     this.mainAxisAlignment,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -83,26 +83,26 @@ class CustomCardHeader extends StatelessWidget {
                 mainAxisAlignment ?? MainAxisAlignment.spaceBetween,
             crossAxisAlignment: crossAxisAlignment ?? CrossAxisAlignment.center,
             children: [
-              if (leading != null) leading!,
+              ?leading,
               if (title != null)
                 Expanded(
                   child: Text(
                     title!,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
-              if (trailing != null) trailing!,
+              ?trailing,
             ],
           ),
         if (subtitle != null) ...[
           const SizedBox(height: 4),
           Text(
             subtitle!,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Colors.grey.shade600,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: Colors.grey.shade600),
           ),
         ],
       ],
@@ -114,18 +114,11 @@ class CustomCardContent extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry? padding;
 
-  const CustomCardContent({
-    Key? key,
-    required this.child,
-    this.padding,
-  }) : super(key: key);
+  const CustomCardContent({super.key, required this.child, this.padding});
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: padding ?? EdgeInsets.zero,
-      child: child,
-    );
+    return Padding(padding: padding ?? EdgeInsets.zero, child: child);
   }
 }
 
@@ -135,11 +128,11 @@ class CustomCardFooter extends StatelessWidget {
   final Border? border;
 
   const CustomCardFooter({
-    Key? key,
+    super.key,
     required this.child,
     this.padding,
     this.border,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -158,12 +151,7 @@ class LoadingCard extends StatelessWidget {
   final double? width;
   final EdgeInsetsGeometry? margin;
 
-  const LoadingCard({
-    Key? key,
-    this.height,
-    this.width,
-    this.margin,
-  }) : super(key: key);
+  const LoadingCard({super.key, this.height, this.width, this.margin});
 
   @override
   Widget build(BuildContext context) {
@@ -175,9 +163,7 @@ class LoadingCard extends StatelessWidget {
         color: Colors.grey.shade100,
         borderRadius: BorderRadius.circular(12),
       ),
-      child: const Center(
-        child: CircularProgressIndicator(),
-      ),
+      child: const Center(child: CircularProgressIndicator()),
     );
   }
 }
@@ -188,11 +174,11 @@ class ErrorCard extends StatelessWidget {
   final EdgeInsetsGeometry? margin;
 
   const ErrorCard({
-    Key? key,
+    super.key,
     required this.message,
     this.onRetry,
     this.margin,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -207,18 +193,11 @@ class ErrorCard extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.error_outline,
-            color: Colors.red.shade600,
-            size: 32,
-          ),
+          Icon(Icons.error_outline, color: Colors.red.shade600, size: 32),
           const SizedBox(height: 8),
           Text(
             message,
-            style: TextStyle(
-              color: Colors.red.shade600,
-              fontSize: 14,
-            ),
+            style: TextStyle(color: Colors.red.shade600, fontSize: 14),
             textAlign: TextAlign.center,
           ),
           if (onRetry != null) ...[
@@ -246,13 +225,13 @@ class EmptyCard extends StatelessWidget {
   final EdgeInsetsGeometry? margin;
 
   const EmptyCard({
-    Key? key,
+    super.key,
     required this.message,
     this.actionText,
     this.onAction,
     this.icon,
     this.margin,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -275,10 +254,7 @@ class EmptyCard extends StatelessWidget {
           const SizedBox(height: 16),
           Text(
             message,
-            style: TextStyle(
-              color: Colors.grey.shade600,
-              fontSize: 16,
-            ),
+            style: TextStyle(color: Colors.grey.shade600, fontSize: 16),
             textAlign: TextAlign.center,
           ),
           if (actionText != null && onAction != null) ...[

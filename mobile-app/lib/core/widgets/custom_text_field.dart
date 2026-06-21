@@ -23,7 +23,7 @@ class CustomTextField extends StatelessWidget {
   final void Function()? onTap;
 
   const CustomTextField({
-    Key? key,
+    super.key,
     required this.controller,
     required this.label,
     this.hint,
@@ -41,7 +41,7 @@ class CustomTextField extends StatelessWidget {
     this.focusNode,
     this.readOnly = false,
     this.onTap,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -64,17 +64,17 @@ class CustomTextField extends StatelessWidget {
         hintText: hint,
         prefixIcon: prefixIcon != null ? Icon(prefixIcon) : null,
         suffixIcon: suffixIcon,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(color: Colors.grey.shade300),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide:
-              BorderSide(color: Theme.of(context).primaryColor, width: 2),
+          borderSide: BorderSide(
+            color: Theme.of(context).primaryColor,
+            width: 2,
+          ),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -82,13 +82,17 @@ class CustomTextField extends StatelessWidget {
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide:
-              BorderSide(color: Theme.of(context).colorScheme.error, width: 2),
+          borderSide: BorderSide(
+            color: Theme.of(context).colorScheme.error,
+            width: 2,
+          ),
         ),
         filled: true,
         fillColor: enabled ? Colors.grey.shade50 : Colors.grey.shade100,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 12,
+        ),
       ),
     );
   }
@@ -103,14 +107,14 @@ class CustomSearchField extends StatelessWidget {
   final bool enabled;
 
   const CustomSearchField({
-    Key? key,
+    super.key,
     required this.controller,
     this.hint = 'Rechercher...',
     this.onChanged,
     this.onSubmitted,
     this.onClear,
     this.enabled = true,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -131,22 +135,24 @@ class CustomSearchField extends StatelessWidget {
                 },
               )
             : null,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(color: Colors.grey.shade300),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide:
-              BorderSide(color: Theme.of(context).primaryColor, width: 2),
+          borderSide: BorderSide(
+            color: Theme.of(context).primaryColor,
+            width: 2,
+          ),
         ),
         filled: true,
         fillColor: Colors.grey.shade50,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 12,
+        ),
       ),
     );
   }
@@ -164,7 +170,7 @@ class CustomPasswordTextField extends StatefulWidget {
   final FocusNode? focusNode;
 
   const CustomPasswordTextField({
-    Key? key,
+    super.key,
     required this.controller,
     required this.label,
     this.hint,
@@ -174,7 +180,7 @@ class CustomPasswordTextField extends StatefulWidget {
     this.enabled = true,
     this.textInputAction,
     this.focusNode,
-  }) : super(key: key);
+  });
 
   @override
   State<CustomPasswordTextField> createState() =>
@@ -200,7 +206,7 @@ class _CustomPasswordTextFieldState extends State<CustomPasswordTextField> {
       prefixIcon: Icons.search,
       suffixIcon: IconButton(
         icon: IconWidget.fa(
-          _obscureText ? FontAwesomeIcons.eye : FontAwesomeIcons.eyeSlash,
+          _obscureText ? Icons.medical_services : Icons.medical_services,
         ),
         onPressed: () {
           setState(() {
@@ -224,7 +230,7 @@ class CustomEmailTextField extends StatelessWidget {
   final FocusNode? focusNode;
 
   const CustomEmailTextField({
-    Key? key,
+    super.key,
     required this.controller,
     required this.label,
     this.hint,
@@ -234,7 +240,7 @@ class CustomEmailTextField extends StatelessWidget {
     this.enabled = true,
     this.textInputAction,
     this.focusNode,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -243,7 +249,8 @@ class CustomEmailTextField extends StatelessWidget {
       label: label,
       hint: hint,
       keyboardType: TextInputType.emailAddress,
-      validator: validator ??
+      validator:
+          validator ??
           (value) {
             if (value == null || value.isEmpty) {
               return 'L\'email est requis';
@@ -275,7 +282,7 @@ class CustomPhoneTextField extends StatelessWidget {
   final FocusNode? focusNode;
 
   const CustomPhoneTextField({
-    Key? key,
+    super.key,
     required this.controller,
     required this.label,
     this.hint,
@@ -285,7 +292,7 @@ class CustomPhoneTextField extends StatelessWidget {
     this.enabled = true,
     this.textInputAction,
     this.focusNode,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -294,7 +301,8 @@ class CustomPhoneTextField extends StatelessWidget {
       label: label,
       hint: hint,
       keyboardType: TextInputType.phone,
-      validator: validator ??
+      validator:
+          validator ??
           (value) {
             if (value == null || value.isEmpty) {
               return 'Le numéro de téléphone est requis';
@@ -327,7 +335,7 @@ class CustomMultilineTextField extends StatelessWidget {
   final FocusNode? focusNode;
 
   const CustomMultilineTextField({
-    Key? key,
+    super.key,
     required this.controller,
     required this.label,
     this.hint,
@@ -338,7 +346,7 @@ class CustomMultilineTextField extends StatelessWidget {
     this.maxLines = 3,
     this.maxLength,
     this.focusNode,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

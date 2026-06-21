@@ -2,8 +2,9 @@ import 'dart:async';
 import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
+import 'package:local_auth_android/local_auth_android.dart';
+import 'package:local_auth_darwin/local_auth_darwin.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:permission_handler/permission_handler.dart';
 
 import '../config/app_config.dart';
 import '../utils/logger.dart';
@@ -24,8 +25,8 @@ class BiometricService {
   List<BiometricType> get availableBiometrics => _availableBiometrics;
   bool get isInitialized => _isInitialized;
 
-  static Future<void> initialize() async {
-    await _instance._initializeBiometrics();
+  Future<void> initialize() async {
+    await _initializeBiometrics();
     Logger.info('BiometricService initialized');
   }
 
@@ -116,36 +117,20 @@ class BiometricService {
     try {
       final authenticated = await _localAuth.authenticate(
         localizedReason: reason,
-        options: AuthenticationOptions(
-          useErrorDialogs: useErrorDialogs,
-          stickyAuth: stickyAuth,
-          biometricOnly: biometricOnly,
-          sensitiveTransaction: true,
-        ),
+        biometricOnly: biometricOnly,
+        sensitiveTransaction: true,
+        persistAcrossBackgrounding: stickyAuth,
         authMessages: [
           if (Platform.isIOS)
             const IOSAuthMessages(
               cancelButton: 'Annuler',
-              goToSettingsButton: 'Aller aux réglages',
-              goToSettingsDescription:
-                  'Configurez l\'authentification biométrique',
-              lockOut:
-                  'Authentification bloquée. Veuillez réessayer plus tard.',
+              localizedFallbackTitle: 'Utiliser le code',
             )
           else
             const AndroidAuthMessages(
               signInTitle: 'Authentification biométrique',
-              biometricHint: 'Touchez le capteur biométrique',
-              biometricNotRecognized: 'Biométrie non reconnue. Réessayez.',
-              biometricSuccess: 'Authentification réussie',
+              signInHint: 'Touchez le capteur biometrique',
               cancelButton: 'Annuler',
-              goToSettingsButton: 'Aller aux réglages',
-              goToSettingsDescription:
-                  'L\'authentification biométrique n\'est pas configurée',
-              deviceCredentialsRequiredTitle:
-                  'Identifiants de l\'appareil requis',
-              deviceCredentialsSetupDescription:
-                  'Configurez les identifiants de l\'appareil',
             ),
         ],
       );
@@ -219,11 +204,8 @@ class BiometricService {
     try {
       final authenticated = await _localAuth.authenticate(
         localizedReason: reason,
-        options: const AuthenticationOptions(
-          biometricOnly: false,
-          stickyAuth: true,
-          useErrorDialogs: true,
-        ),
+        biometricOnly: false,
+        persistAcrossBackgrounding: true,
       );
 
       Logger.info(
@@ -277,11 +259,7 @@ class BiometricService {
   }
 
   Future<bool> requestPermissions() async {
-    if (Platform.isAndroid) {
-      final status = await Permission.fingerprint.request();
-      return status.isGranted;
-    }
-    return true; // iOS permissions are handled by the system
+    return true;
   }
 
   Future<void> clearBiometricData() async {

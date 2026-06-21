@@ -8,10 +8,10 @@ class RecentPrescriptionsWidget extends StatelessWidget {
   final Function(String) onPrescriptionSelected;
 
   const RecentPrescriptionsWidget({
-    Key? key,
+    super.key,
     required this.prescriptions,
     required this.onPrescriptionSelected,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -40,9 +40,9 @@ class RecentPrescriptionsWidget extends StatelessWidget {
             children: [
               Text(
                 'Prescriptions Récentes',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
               TextButton(
                 onPressed: () {
@@ -51,8 +51,8 @@ class RecentPrescriptionsWidget extends StatelessWidget {
                 child: Text(
                   'Voir tout',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).primaryColor,
-                      ),
+                    color: Theme.of(context).primaryColor,
+                  ),
                 ),
               ),
             ],
@@ -82,8 +82,8 @@ class RecentPrescriptionsWidget extends StatelessWidget {
                 child: Text(
                   'Voir ${prescriptions.length - 3} autres prescriptions',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).primaryColor,
-                      ),
+                    color: Theme.of(context).primaryColor,
+                  ),
                 ),
               ),
             ),
@@ -110,23 +110,23 @@ class RecentPrescriptionsWidget extends StatelessWidget {
       child: Column(
         children: [
           IconWidget.fa(
-            FontAwesomeIcons.prescription as IconData,
+            Icons.medical_services as IconData,
             size: 48,
             color: Colors.grey.shade400,
           ),
           const SizedBox(height: 16),
           Text(
             'Aucune prescription',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: Colors.grey.shade600,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(color: Colors.grey.shade600),
           ),
           const SizedBox(height: 8),
           Text(
             'Vous n\'avez aucune prescription récente.',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Colors.grey.shade500,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: Colors.grey.shade500),
             textAlign: TextAlign.center,
           ),
         ],
@@ -140,10 +140,10 @@ class _PrescriptionItem extends StatelessWidget {
   final VoidCallback onTap;
 
   const _PrescriptionItem({
-    Key? key,
+    super.key,
     required this.prescription,
     required this.onTap,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -161,10 +161,7 @@ class _PrescriptionItem extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.grey.shade50,
           borderRadius: BorderRadius.circular(AppConstants.borderRadius),
-          border: Border.all(
-            color: Colors.grey.shade200,
-            width: 1,
-          ),
+          border: Border.all(color: Colors.grey.shade200, width: 1),
         ),
         child: Row(
           children: [
@@ -176,7 +173,7 @@ class _PrescriptionItem extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
               ),
               child: IconWidget.fa(
-                FontAwesomeIcons.pills as IconData,
+                Icons.medical_services as IconData,
                 size: 20,
                 color: _getStatusColor(status),
               ),
@@ -189,21 +186,21 @@ class _PrescriptionItem extends StatelessWidget {
                   Text(
                     patientName,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     medication,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w500,
-                        ),
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Row(
                     children: [
                       IconWidget.fa(
-                        FontAwesomeIcons.clock as IconData,
+                        Icons.medical_services as IconData,
                         size: 12,
                         color: Colors.grey.shade600,
                       ),
@@ -211,24 +208,26 @@ class _PrescriptionItem extends StatelessWidget {
                       Text(
                         '$dosage • $duration',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Colors.grey.shade600,
-                            ),
+                          color: Colors.grey.shade600,
+                        ),
                       ),
                       const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 6, vertical: 2),
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: _getStatusColor(status).withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
                           _getStatusText(status),
-                          style:
-                              Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: _getStatusColor(status),
-                                    fontWeight: FontWeight.w500,
-                                  ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: _getStatusColor(status),
+                                fontWeight: FontWeight.w500,
+                              ),
                         ),
                       ),
                     ],
@@ -237,7 +236,7 @@ class _PrescriptionItem extends StatelessWidget {
               ),
             ),
             IconWidget.fa(
-              FontAwesomeIcons.chevronRight as IconData,
+              Icons.medical_services as IconData,
               size: 16,
               color: Colors.grey.shade400,
             ),

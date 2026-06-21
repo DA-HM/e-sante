@@ -64,10 +64,7 @@ class AppTheme {
             borderRadius: BorderRadius.circular(AppConfig.borderRadius),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-          textStyle: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-          ),
+          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
 
@@ -79,10 +76,7 @@ class AppTheme {
             borderRadius: BorderRadius.circular(AppConfig.borderRadius),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          textStyle: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-          ),
+          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
         ),
       ),
 
@@ -95,10 +89,7 @@ class AppTheme {
             borderRadius: BorderRadius.circular(AppConfig.borderRadius),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-          textStyle: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-          ),
+          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
 
@@ -116,8 +107,10 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppConfig.borderRadius),
-          borderSide:
-              BorderSide(color: Color(AppConfig.primaryColorValue), width: 2),
+          borderSide: BorderSide(
+            color: Color(AppConfig.primaryColorValue),
+            width: 2,
+          ),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppConfig.borderRadius),
@@ -125,19 +118,17 @@ class AppTheme {
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppConfig.borderRadius),
-          borderSide:
-              BorderSide(color: Color(AppConfig.errorColorValue), width: 2),
+          borderSide: BorderSide(
+            color: Color(AppConfig.errorColorValue),
+            width: 2,
+          ),
         ),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        labelStyle: TextStyle(
-          color: Colors.grey.shade600,
-          fontSize: 14,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 12,
         ),
-        hintStyle: TextStyle(
-          color: Colors.grey.shade400,
-          fontSize: 14,
-        ),
+        labelStyle: TextStyle(color: Colors.grey.shade600, fontSize: 14),
+        hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
         errorStyle: TextStyle(
           color: Color(AppConfig.errorColorValue),
           fontSize: 12,
@@ -224,19 +215,14 @@ class AppTheme {
       ),
 
       // Icon Theme
-      iconTheme: IconThemeData(
-        color: Colors.grey.shade600,
-        size: 24,
-      ),
+      iconTheme: IconThemeData(color: Colors.grey.shade600, size: 24),
 
       // Floating Action Button Theme
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: Color(AppConfig.primaryColorValue),
         foregroundColor: Colors.white,
         elevation: 4,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
 
       // Bottom Navigation Bar Theme
@@ -261,16 +247,12 @@ class AppTheme {
         backgroundColor: Colors.grey.shade100,
         selectedColor: Color(AppConfig.primaryColorValue).withOpacity(0.1),
         disabledColor: Colors.grey.shade200,
-        labelStyle: TextStyle(
-          color: Colors.grey.shade700,
-        ),
+        labelStyle: TextStyle(color: Colors.grey.shade700),
         secondaryLabelStyle: TextStyle(
           color: Color(AppConfig.primaryColorValue),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       ),
 
       // Dialog Theme
@@ -285,19 +267,13 @@ class AppTheme {
           fontWeight: FontWeight.w600,
           color: Colors.black87,
         ),
-        contentTextStyle: const TextStyle(
-          fontSize: 14,
-          color: Colors.black87,
-        ),
+        contentTextStyle: const TextStyle(fontSize: 14, color: Colors.black87),
       ),
 
       // Snack Bar Theme
       snackBarTheme: SnackBarThemeData(
         backgroundColor: Colors.black87,
-        contentTextStyle: const TextStyle(
-          fontSize: 14,
-          color: Colors.white,
-        ),
+        contentTextStyle: const TextStyle(fontSize: 14, color: Colors.white),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppConfig.borderRadius),
         ),
@@ -314,14 +290,14 @@ class AppTheme {
 
       // Switch Theme
       switchTheme: SwitchThemeData(
-        thumbColor: MaterialStateProperty.resolveWith((states) {
-          if (states.contains(MaterialState.selected)) {
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
             return Color(AppConfig.primaryColorValue);
           }
           return Colors.grey.shade400;
         }),
-        trackColor: MaterialStateProperty.resolveWith((states) {
-          if (states.contains(MaterialState.selected)) {
+        trackColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
             return Color(AppConfig.primaryColorValue).withOpacity(0.3);
           }
           return Colors.grey.shade300;
@@ -330,22 +306,20 @@ class AppTheme {
 
       // Checkbox Theme
       checkboxTheme: CheckboxThemeData(
-        fillColor: MaterialStateProperty.resolveWith((states) {
-          if (states.contains(MaterialState.selected)) {
+        fillColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
             return Color(AppConfig.primaryColorValue);
           }
           return Colors.transparent;
         }),
-        checkColor: MaterialStateProperty.all(Colors.white),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(4),
-        ),
+        checkColor: WidgetStateProperty.all(Colors.white),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
       ),
 
       // Radio Theme
       radioTheme: RadioThemeData(
-        fillColor: MaterialStateProperty.resolveWith((states) {
-          if (states.contains(MaterialState.selected)) {
+        fillColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
             return Color(AppConfig.primaryColorValue);
           }
           return Colors.grey.shade600;
@@ -367,10 +341,7 @@ class AppTheme {
           fontWeight: FontWeight.w500,
           color: Colors.black87,
         ),
-        subtitleTextStyle: TextStyle(
-          fontSize: 14,
-          color: Colors.grey.shade600,
-        ),
+        subtitleTextStyle: TextStyle(fontSize: 14, color: Colors.grey.shade600),
         leadingAndTrailingTextStyle: TextStyle(
           fontSize: 14,
           color: Colors.grey.shade600,
@@ -412,10 +383,7 @@ class AppTheme {
           fontWeight: FontWeight.w600,
           color: Colors.white,
         ),
-        iconTheme: IconThemeData(
-          color: Colors.white,
-          size: 24,
-        ),
+        iconTheme: IconThemeData(color: Colors.white, size: 24),
       ),
 
       // Card Theme
@@ -439,10 +407,7 @@ class AppTheme {
             borderRadius: BorderRadius.circular(AppConfig.borderRadius),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-          textStyle: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-          ),
+          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
 
@@ -454,10 +419,7 @@ class AppTheme {
             borderRadius: BorderRadius.circular(AppConfig.borderRadius),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          textStyle: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-          ),
+          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
         ),
       ),
 
@@ -470,10 +432,7 @@ class AppTheme {
             borderRadius: BorderRadius.circular(AppConfig.borderRadius),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-          textStyle: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-          ),
+          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
 
@@ -491,8 +450,10 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppConfig.borderRadius),
-          borderSide:
-              BorderSide(color: Color(AppConfig.primaryColorValue), width: 2),
+          borderSide: BorderSide(
+            color: Color(AppConfig.primaryColorValue),
+            width: 2,
+          ),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppConfig.borderRadius),
@@ -500,19 +461,17 @@ class AppTheme {
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppConfig.borderRadius),
-          borderSide:
-              BorderSide(color: Color(AppConfig.errorColorValue), width: 2),
+          borderSide: BorderSide(
+            color: Color(AppConfig.errorColorValue),
+            width: 2,
+          ),
         ),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        labelStyle: TextStyle(
-          color: Colors.grey.shade300,
-          fontSize: 14,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 12,
         ),
-        hintStyle: TextStyle(
-          color: Colors.grey.shade500,
-          fontSize: 14,
-        ),
+        labelStyle: TextStyle(color: Colors.grey.shade300, fontSize: 14),
+        hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 14),
         errorStyle: TextStyle(
           color: Color(AppConfig.errorColorValue),
           fontSize: 12,
@@ -599,19 +558,14 @@ class AppTheme {
       ),
 
       // Icon Theme
-      iconTheme: IconThemeData(
-        color: Colors.grey.shade400,
-        size: 24,
-      ),
+      iconTheme: IconThemeData(color: Colors.grey.shade400, size: 24),
 
       // Floating Action Button Theme
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: Color(AppConfig.primaryColorValue),
         foregroundColor: Colors.white,
         elevation: 4,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
 
       // Bottom Navigation Bar Theme
@@ -643,19 +597,13 @@ class AppTheme {
           fontWeight: FontWeight.w600,
           color: Colors.white,
         ),
-        contentTextStyle: const TextStyle(
-          fontSize: 14,
-          color: Colors.white70,
-        ),
+        contentTextStyle: const TextStyle(fontSize: 14, color: Colors.white70),
       ),
 
       // Snack Bar Theme
       snackBarTheme: SnackBarThemeData(
         backgroundColor: const Color(0xFF1E1E1E),
-        contentTextStyle: const TextStyle(
-          fontSize: 14,
-          color: Colors.white,
-        ),
+        contentTextStyle: const TextStyle(fontSize: 14, color: Colors.white),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppConfig.borderRadius),
         ),
@@ -702,20 +650,20 @@ class AppTheme {
 
   // Shadow Styles
   static List<BoxShadow> get cardShadow => [
-        BoxShadow(
-          color: Colors.black.withOpacity(0.1),
-          blurRadius: 8,
-          offset: const Offset(0, 2),
-        ),
-      ];
+    BoxShadow(
+      color: Colors.black.withOpacity(0.1),
+      blurRadius: 8,
+      offset: const Offset(0, 2),
+    ),
+  ];
 
   static List<BoxShadow> get elevatedCardShadow => [
-        BoxShadow(
-          color: Colors.black.withOpacity(0.15),
-          blurRadius: 12,
-          offset: const Offset(0, 4),
-        ),
-      ];
+    BoxShadow(
+      color: Colors.black.withOpacity(0.15),
+      blurRadius: 12,
+      offset: const Offset(0, 4),
+    ),
+  ];
 
   // Border Radius
   static BorderRadius get smallBorderRadius => BorderRadius.circular(8);

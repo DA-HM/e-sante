@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from '../entities/user.entity';
-import { UserRole } from '@e-sante/shared';
+import { UserRole } from '../../common/enums';
 
 @Injectable()
 export class UserService {
@@ -90,9 +90,8 @@ export class UserService {
   }
 
   async validatePassword(user: User, password: string): Promise<boolean> {
-    // Import bcrypt pour comparer les mots de passe
-    const bcrypt = await import('bcrypt');
-    return bcrypt.compare(password, user.password);
+    const argon2 = await import('argon2');
+    return argon2.verify(user.password, password);
   }
 
   async enableMfa(id: string): Promise<void> {
@@ -105,8 +104,8 @@ export class UserService {
   }
 
   async changePassword(id: string, newPassword: string): Promise<void> {
-    const bcrypt = await import('bcrypt');
-    const hashedPassword = await bcrypt.hash(newPassword, 12);
+    const argon2 = await import('argon2');
+    const hashedPassword = await argon2.hash(newPassword);
     await this.userRepository.update(id, { password: hashedPassword });
   }
 }

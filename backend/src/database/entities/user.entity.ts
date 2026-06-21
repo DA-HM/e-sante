@@ -1,5 +1,5 @@
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
-import { UserRole, UserStatus } from '@e-sante/shared';
+import { UserRole, UserStatus } from '../../common/enums';
 
 @Entity('users')
 @Index(['email'], { unique: true })

@@ -1,23 +1,21 @@
 import { Injectable } from '@nestjs/common';
-import * as bcrypt from 'bcrypt';
+import * as argon2 from 'argon2';
 
 @Injectable()
 export class HashingService {
-  private readonly saltRounds = 12;
-
   async hashPassword(password: string): Promise<string> {
-    return bcrypt.hash(password, this.saltRounds);
+    return argon2.hash(password);
   }
 
   async comparePassword(password: string, hashedPassword: string): Promise<boolean> {
-    return bcrypt.compare(password, hashedPassword);
+    return argon2.verify(hashedPassword, password);
   }
 
   async hash(data: string): Promise<string> {
-    return bcrypt.hash(data, this.saltRounds);
+    return argon2.hash(data);
   }
 
   async compare(data: string, hash: string): Promise<boolean> {
-    return bcrypt.compare(data, hash);
+    return argon2.verify(hash, data);
   }
 }

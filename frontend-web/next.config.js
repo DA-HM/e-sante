@@ -2,7 +2,6 @@
 const nextConfig = {
   output: 'standalone',
   experimental: {
-    appDir: true,
     turbo: {
       rules: {
         '*.svg': {
@@ -84,30 +83,14 @@ const nextConfig = {
     ];
   },
   async redirects() {
-    return [
-      {
-        source: '/dashboard',
-        destination: '/dashboard/overview',
-        permanent: false,
-      },
-      {
-        source: '/patients',
-        destination: '/patients/list',
-        permanent: false,
-      },
-      {
-        source: '/appointments',
-        destination: '/appointments/calendar',
-        permanent: false,
-      },
-      {
-        source: '/prescriptions',
-        destination: '/prescriptions/list',
-        permanent: false,
-      },
-    ];
+    return [];
   },
   webpack: (config, { buildId, dev, isServer, defaultLoaders, webpack }) => {
+    config.resolve.alias = {
+      ...config.resolve.alias,
+      '@e-sante/shared': require('path').resolve(__dirname, '../shared/src'),
+    };
+
     config.resolve.fallback = {
       ...config.resolve.fallback,
       fs: false,

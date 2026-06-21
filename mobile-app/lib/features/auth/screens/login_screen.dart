@@ -10,11 +10,11 @@ import '../../../core/widgets/custom_button.dart';
 import '../../../core/widgets/loading_indicator.dart';
 import '../../../core/utils/logger.dart';
 import '../bloc/auth_bloc.dart';
-import '../widgets/biometric_login_button.dart';
-import '../widgets/forgot_password_button.dart';
+import '../bloc/auth_event.dart';
+import '../bloc/auth_state.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({Key? key}) : super(key: key);
+  const LoginScreen({super.key});
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -74,7 +74,7 @@ class _LoginScreenState extends State<LoginScreen> {
           listener: (context, state) {
             if (state is AuthFailure) {
               _showErrorSnackBar(state.message);
-            } else if (state is AuthSuccess) {
+            } else if (state is Authenticated) {
               // Navigation will be handled by the router
             }
           },
@@ -125,9 +125,13 @@ class _LoginScreenState extends State<LoginScreen> {
 
           // Biometric Login
           if (AppConfig.enableBiometrics) ...[
-            BiometricLoginButton(
+            CustomButton(
+              text: 'Connexion biométrique',
               onPressed: _onBiometricLogin,
               isLoading: state is AuthLoading,
+              icon: const Icon(Icons.fingerprint),
+              height: AppConfig.buttonHeight,
+              isOutlined: true,
             ),
             const SizedBox(height: 24),
           ],
@@ -156,7 +160,7 @@ class _LoginScreenState extends State<LoginScreen> {
             shape: BoxShape.circle,
           ),
           child: Icon(
-            FontAwesomeIcons.hospital as IconData,
+            Icons.medical_services as IconData,
             size: 60,
             color: Theme.of(context).primaryColor,
           ),
@@ -168,9 +172,9 @@ class _LoginScreenState extends State<LoginScreen> {
         Text(
           AppConfig.appName,
           style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: Theme.of(context).primaryColor,
-              ),
+            fontWeight: FontWeight.bold,
+            color: Theme.of(context).primaryColor,
+          ),
         ),
 
         const SizedBox(height: 8),
@@ -178,9 +182,9 @@ class _LoginScreenState extends State<LoginScreen> {
         // App Description
         Text(
           'Votre santé, notre priorité',
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Colors.grey.shade600,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.bodyMedium?.copyWith(color: Colors.grey.shade600),
         ),
       ],
     );
@@ -197,7 +201,7 @@ class _LoginScreenState extends State<LoginScreen> {
             label: 'Email',
             hint: 'votre.email@exemple.com',
             keyboardType: TextInputType.emailAddress,
-            prefixIcon: FontAwesomeIcons.envelope as IconData,
+            prefixIcon: Icons.email,
             validator: FormBuilderValidators.compose([
               FormBuilderValidators.required(errorText: 'L\'email est requis'),
               FormBuilderValidators.email(errorText: 'Email invalide'),
@@ -213,12 +217,10 @@ class _LoginScreenState extends State<LoginScreen> {
             label: 'Mot de passe',
             hint: '••••••••',
             obscureText: _obscurePassword,
-            prefixIcon: FontAwesomeIcons.lock,
+            prefixIcon: Icons.lock,
             suffixIcon: IconButton(
               icon: Icon(
-                _obscurePassword
-                    ? FontAwesomeIcons.eye
-                    : FontAwesomeIcons.eyeSlash,
+                _obscurePassword ? Icons.visibility : Icons.visibility_off,
                 color: Colors.grey.shade600,
               ),
               onPressed: () {
@@ -229,7 +231,8 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             validator: FormBuilderValidators.compose([
               FormBuilderValidators.required(
-                  errorText: 'Le mot de passe est requis'),
+                errorText: 'Le mot de passe est requis',
+              ),
               FormBuilderValidators.minLength(
                 AppConfig.minPasswordLength,
                 errorText:
@@ -270,7 +273,18 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
 
         // Forgot Password Button
-        const ForgotPasswordButton(),
+        TextButton(
+          onPressed: () {
+            // Navigate to forgot password
+            // context.go('/forgot-password');
+          },
+          child: Text(
+            'Mot de passe oublié?',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).primaryColor,
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -281,9 +295,9 @@ class _LoginScreenState extends State<LoginScreen> {
       children: [
         Text(
           'Pas encore de compte ? ',
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Colors.grey.shade600,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.bodyMedium?.copyWith(color: Colors.grey.shade600),
         ),
         TextButton(
           onPressed: () {
@@ -293,9 +307,9 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Text(
             'S\'inscrire',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).primaryColor,
-                  fontWeight: FontWeight.bold,
-                ),
+              color: Theme.of(context).primaryColor,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
       ],
@@ -312,33 +326,29 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
       child: Column(
         children: [
-          Icon(
-            FontAwesomeIcons.phoneAlt,
-            color: Colors.red.shade600,
-            size: 24,
-          ),
+          Icon(Icons.medical_services, color: Colors.red.shade600, size: 24),
           const SizedBox(height: 8),
           Text(
             'Urgence Médicale',
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  color: Colors.red.shade600,
-                  fontWeight: FontWeight.bold,
-                ),
+              color: Colors.red.shade600,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           const SizedBox(height: 4),
           Text(
             AppConfig.emergencyNumber,
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: Colors.red.shade600,
-                  fontWeight: FontWeight.bold,
-                ),
+              color: Colors.red.shade600,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           const SizedBox(height: 8),
           Text(
             'Disponible 24/7',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Colors.grey.shade600,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: Colors.grey.shade600),
           ),
         ],
       ),

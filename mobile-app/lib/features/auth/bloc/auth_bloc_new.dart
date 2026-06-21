@@ -112,7 +112,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           isBiometricEnabled: isBiometricEnabled,
         ));
         
-        Logger.logUserAction('login', {'email': event.email});
+        Logger.logUserAction('login', parameters: {'email': event.email});
       } else {
         emit(AuthFailure(message: response.error ?? 'Échec de la connexion'));
       }
@@ -160,7 +160,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           isBiometricEnabled: false,
         ));
         
-        Logger.logUserAction('register', {'email': event.email});
+        Logger.logUserAction('register', parameters: {'email': event.email});
       } else {
         emit(AuthFailure(message: response.error ?? 'Échec de l\'inscription'));
       }
@@ -267,7 +267,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       
       if (response.success) {
         emit(PasswordResetEmailSent(email: event.email));
-        Logger.logUserAction('forgot_password', {'email': event.email});
+        Logger.logUserAction('forgot_password', parameters: {'email': event.email});
       } else {
         emit(AuthFailure(message: response.error ?? 'Échec de l\'envoi de l\'email'));
       }

@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { User, LoginDto, RegisterDto } from '@e-sante/shared';
 
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+
 interface AuthContextType {
   user: User | null;
   isLoading: boolean;
@@ -43,7 +45,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const checkAuth = async () => {
     try {
-      const response = await fetch('/api/auth/me', {
+      const response = await fetch(`${API_BASE_URL}/auth/me`, {
         credentials: 'include',
       });
 
@@ -62,7 +64,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     try {
       setIsLoading(true);
 
-      const response = await fetch('/api/auth/login', {
+      const response = await fetch(`${API_BASE_URL}/auth/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -83,29 +85,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         description: 'Bienvenue sur E-Santé Niger',
       });
 
-      // Redirection selon le rôle
-      switch (data.user.role) {
-        case 'PATIENT':
-          router.push('/dashboard/patient');
-          break;
-        case 'MEDICIN':
-          router.push('/dashboard/medecin');
-          break;
-        case 'PHARMACIEN':
-          router.push('/dashboard/pharmacien');
-          break;
-        case 'LABORANTIN':
-          router.push('/dashboard/laborantin');
-          break;
-        case 'ADMIN_CENTRE':
-          router.push('/dashboard/admin-centre');
-          break;
-        case 'SUPER_ADMIN':
-          router.push('/dashboard/super-admin');
-          break;
-        default:
-          router.push('/dashboard');
-      }
+      router.push('/dashboard');
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Erreur de connexion';
       toast.error('Erreur de connexion', {
@@ -121,7 +101,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     try {
       setIsLoading(true);
 
-      const response = await fetch('/api/auth/register', {
+      const response = await fetch(`${API_BASE_URL}/auth/register`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -156,7 +136,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const logout = async () => {
     try {
-      await fetch('/api/auth/logout', {
+      await fetch(`${API_BASE_URL}/auth/logout`, {
         method: 'POST',
         credentials: 'include',
       });
@@ -178,7 +158,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const refreshUser = async () => {
     try {
-      const response = await fetch('/api/auth/me', {
+      const response = await fetch(`${API_BASE_URL}/auth/me`, {
         credentials: 'include',
       });
 

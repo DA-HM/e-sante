@@ -16,7 +16,7 @@ import '../widgets/health_stats_widget.dart';
 import '../widgets/notifications_widget.dart';
 
 class DashboardScreen extends StatefulWidget {
-  const DashboardScreen({Key? key}) : super(key: key);
+  const DashboardScreen({super.key});
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -84,8 +84,8 @@ class _DashboardScreenState extends State<DashboardScreen>
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            FaIcon(
-              FontAwesomeIcons.triangleExclamation,
+            Icon(
+              Icons.medical_services,
               size: 64,
               color: Theme.of(context).colorScheme.error,
             ),
@@ -93,22 +93,22 @@ class _DashboardScreenState extends State<DashboardScreen>
             Text(
               'Erreur de chargement',
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    color: Theme.of(context).colorScheme.error,
-                    fontWeight: FontWeight.bold,
-                  ),
+                color: Theme.of(context).colorScheme.error,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 8),
             Text(
               message,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Colors.grey.shade600,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: Colors.grey.shade600),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),
             ElevatedButton.icon(
               onPressed: _refreshData,
-              icon: FaIcon(FontAwesomeIcons.refresh),
+              icon: Icon(Icons.medical_services),
               label: const Text('Réessayer'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Theme.of(context).primaryColor,
@@ -179,16 +179,10 @@ class _DashboardScreenState extends State<DashboardScreen>
       backgroundColor: Theme.of(context).primaryColor,
       flexibleSpace: FlexibleSpaceBar(
         title: Text(
-          'Bonjour, ${state.userName}',
+          'Bonjour, ${state.userName} - ${_getGreetingMessage()}',
           style: const TextStyle(
             color: Colors.white,
             fontWeight: FontWeight.bold,
-          ),
-        ),
-        subtitle: Text(
-          _getGreetingMessage(),
-          style: const TextStyle(
-            color: Colors.white70,
             fontSize: 14,
           ),
         ),
@@ -207,11 +201,11 @@ class _DashboardScreenState extends State<DashboardScreen>
       ),
       actions: [
         IconButton(
-          icon: FaIcon(FontAwesomeIcons.bell, color: Colors.white),
+          icon: Icon(Icons.medical_services, color: Colors.white),
           onPressed: _onNotificationsTapped,
         ),
         IconButton(
-          icon: FaIcon(FontAwesomeIcons.circleUser, color: Colors.white),
+          icon: Icon(Icons.medical_services, color: Colors.white),
           onPressed: _onProfileTapped,
         ),
       ],
@@ -232,8 +226,8 @@ class _DashboardScreenState extends State<DashboardScreen>
                   color: Theme.of(context).primaryColor.withOpacity(0.1),
                   shape: BoxShape.circle,
                 ),
-                child: FaIcon(
-                  FontAwesomeIcons.userDoctor,
+                child: Icon(
+                  Icons.medical_services,
                   size: 30,
                   color: Theme.of(context).primaryColor,
                 ),
@@ -246,15 +240,15 @@ class _DashboardScreenState extends State<DashboardScreen>
                     Text(
                       'Tableau de bord',
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       _getRoleDisplayName(state.userRole),
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: Colors.grey.shade600,
-                          ),
+                        color: Colors.grey.shade600,
+                      ),
                     ),
                   ],
                 ),
@@ -267,21 +261,21 @@ class _DashboardScreenState extends State<DashboardScreen>
               _buildStatItem(
                 'Rendez-vous',
                 '${state.upcomingAppointments.length}',
-                FontAwesomeIcons.calendarCheck,
+                Icons.medical_services,
                 Colors.green,
               ),
               const SizedBox(width: 16),
               _buildStatItem(
                 'Prescriptions',
                 '${state.activePrescriptions.length}',
-                FontAwesomeIcons.prescription,
+                Icons.medical_services,
                 Colors.blue,
               ),
               const SizedBox(width: 16),
               _buildStatItem(
                 'Messages',
                 '${state.unreadMessages}',
-                FontAwesomeIcons.envelope,
+                Icons.medical_services,
                 Colors.orange,
               ),
             ],
@@ -292,7 +286,11 @@ class _DashboardScreenState extends State<DashboardScreen>
   }
 
   Widget _buildStatItem(
-      String label, String value, IconData icon, Color color) {
+    String label,
+    String value,
+    IconData icon,
+    Color color,
+  ) {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.all(12),
@@ -307,15 +305,15 @@ class _DashboardScreenState extends State<DashboardScreen>
             Text(
               value,
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    color: color,
-                    fontWeight: FontWeight.bold,
-                  ),
+                color: color,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             Text(
               label,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: color,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: color),
             ),
           ],
         ),
@@ -342,18 +340,9 @@ class _DashboardScreenState extends State<DashboardScreen>
         labelColor: Theme.of(context).primaryColor,
         unselectedLabelColor: Colors.grey.shade600,
         tabs: const [
-          Tab(
-            icon: FaIcon(FontAwesomeIcons.calendarDays),
-            text: 'Rendez-vous',
-          ),
-          Tab(
-            icon: FaIcon(FontAwesomeIcons.prescription),
-            text: 'Prescriptions',
-          ),
-          Tab(
-            icon: FaIcon(FontAwesomeIcons.flask),
-            text: 'Résultats',
-          ),
+          Tab(icon: Icon(Icons.medical_services), text: 'Rendez-vous'),
+          Tab(icon: Icon(Icons.medical_services), text: 'Prescriptions'),
+          Tab(icon: Icon(Icons.medical_services), text: 'Résultats'),
         ],
       ),
     );

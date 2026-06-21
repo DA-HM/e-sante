@@ -1,118 +1,194 @@
-part of 'auth_bloc.dart';
+import 'package:bloc/bloc.dart';
 
-abstract class AuthEvent extends Equatable {
-  const AuthEvent();
+import '../../../core/services/api_service.dart';
+import '../../../core/services/biometric_service.dart';
+import '../../../core/services/storage_service.dart';
+import 'auth_event.dart';
+import 'auth_state.dart';
 
-  @override
-  List<Object> get props => [];
+class AuthBloc extends Bloc<AuthEvent, AuthState> {
+  final ApiService _apiService;
+  final StorageService _storageService;
+  final BiometricService _biometricService;
+
+  AuthBloc({
+    ApiService? apiService,
+    StorageService? storageService,
+    BiometricService? biometricService,
+  })  : _apiService = apiService ?? ApiService(),
+        _storageService = storageService ?? StorageService(),
+        _biometricService = biometricService ?? BiometricService(),
+        super(AuthInitial()) {
+    on<AuthStarted>(_onAuthStarted);
+    on<LoginRequested>(_onLoginRequested);
+    on<RegisterRequested>(_onRegisterRequested);
+    on<LogoutRequested>(_onLogoutRequested);
+    on<BiometricLoginRequested>(_onBiometricLoginRequested);
+    on<CheckBiometricAvailability>(_onCheckBiometricAvailability);
+  }
+
+  Future<void> _onAuthStarted(
+    AuthStarted event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(AuthLoading());
+    try {
+      // Check if user is already authenticated
+      final token = await _storageService.getAuthToken();
+      final user = await _storageService.getUserData();
+      if (token != null && user != null) {
+        emit(Authenticated(
+          user: user,
+          token: token,
+          isBiometricEnabled: await _biometricService.isBiometricEnabled(),
+        ));
+      } else {
+        emit(Unauthenticated());
+      }
+    } catch (e) {
+      emit(AuthFailure(message: e.toString()));
+    }
+  }
+
+  Future<void> _onLoginRequested(
+    LoginRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(AuthLoading());
+    try {
+      final response = await _apiService.post<Map<String, dynamic>>(
+        '/auth/login',
+        data: {
+          'email': event.email,
+          'password': event.password,
+          'rememberMe': event.rememberMe,
+        },
+      );
+
+      if (!response.success || response.data == null) {
+        emit(AuthFailure(message: response.error ?? 'Echec de la connexion'));
+        return;
+      }
+
+      final data = response.data!;
+      final user = Map<String, dynamic>.from(data['user'] as Map);
+      final token = data['accessToken'] as String;
+      final refreshToken = data['refreshToken'] as String?;
+
+      await _storageService.saveAuthToken(token);
+      if (refreshToken != null) {
+        await _storageService.saveRefreshToken(refreshToken);
+      }
+      await _storageService.saveUserData(user);
+
+      emit(Authenticated(
+        user: user,
+        token: token,
+        isBiometricEnabled: await _biometricService.isBiometricEnabled(),
+      ));
+    } catch (e) {
+      emit(AuthFailure(message: e.toString()));
+    }
+  }
+
+  Future<void> _onRegisterRequested(
+    RegisterRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(AuthLoading());
+    try {
+      final response = await _apiService.post<Map<String, dynamic>>(
+        '/auth/register',
+        data: {
+          'firstName': event.firstName,
+          'lastName': event.lastName,
+          'email': event.email,
+          'password': event.password,
+          'phoneNumber': event.phoneNumber,
+          'dateOfBirth': event.dateOfBirth,
+        },
+      );
+
+      if (!response.success || response.data == null) {
+        emit(AuthFailure(message: response.error ?? 'Echec de l inscription'));
+        return;
+      }
+
+      final data = response.data!;
+      final user = Map<String, dynamic>.from(data['user'] as Map);
+      final token = data['accessToken'] as String;
+      final refreshToken = data['refreshToken'] as String?;
+
+      await _storageService.saveAuthToken(token);
+      if (refreshToken != null) {
+        await _storageService.saveRefreshToken(refreshToken);
+      }
+      await _storageService.saveUserData(user);
+
+      emit(Authenticated(user: user, token: token));
+    } catch (e) {
+      emit(AuthFailure(message: e.toString()));
+    }
+  }
+
+  Future<void> _onLogoutRequested(
+    LogoutRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(AuthLoading());
+    try {
+      await _storageService.clearAuthTokens();
+      await _storageService.clearUserData();
+      emit(Unauthenticated());
+    } catch (e) {
+      emit(AuthFailure(message: e.toString()));
+    }
+  }
+
+  Future<void> _onBiometricLoginRequested(
+    BiometricLoginRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(AuthLoading());
+    try {
+      final result = await _biometricService.authenticate(
+        reason: 'Connexion avec authentification biometrique',
+      );
+      if (!result.success) {
+        emit(AuthFailure(message: result.error ?? 'Echec biometrique'));
+        return;
+      }
+
+      final user = await _storageService.getUserData();
+      final token = await _storageService.getAuthToken();
+      if (user == null || token == null) {
+        emit(const AuthFailure(message: 'Aucune session locale disponible'));
+        return;
+      }
+
+      emit(Authenticated(
+        user: user,
+        token: token,
+        isBiometricEnabled: true,
+      ));
+    } catch (e) {
+      emit(AuthFailure(message: e.toString()));
+    }
+  }
+
+  Future<void> _onCheckBiometricAvailability(
+    CheckBiometricAvailability event,
+    Emitter<AuthState> emit,
+  ) async {
+    try {
+      final isAvailable = await _biometricService.checkBiometricAvailability();
+      final biometricType = await _biometricService.getBiometricType();
+      emit(BiometricAvailable(
+        isAvailable: isAvailable,
+        biometricType: biometricType,
+      ));
+    } catch (e) {
+      emit(BiometricAvailable(isAvailable: false));
+    }
+  }
 }
-
-class AuthStarted extends AuthEvent {}
-
-class LoginRequested extends AuthEvent {
-  final String email;
-  final String password;
-  final bool rememberMe;
-
-  const LoginRequested({
-    required this.email,
-    required this.password,
-    this.rememberMe = false,
-  });
-
-  @override
-  List<Object> get props => [email, password, rememberMe];
-}
-
-class RegisterRequested extends AuthEvent {
-  final String firstName;
-  final String lastName;
-  final String email;
-  final String password;
-  final String phoneNumber;
-  final String dateOfBirth;
-
-  const RegisterRequested({
-    required this.firstName,
-    required this.lastName,
-    required this.email,
-    required this.password,
-    required this.phoneNumber,
-    required this.dateOfBirth,
-  });
-
-  @override
-  List<Object> get props => [
-        firstName,
-        lastName,
-        email,
-        password,
-        phoneNumber,
-        dateOfBirth,
-      ];
-}
-
-class BiometricLoginRequested extends AuthEvent {}
-
-class CheckBiometricAvailability extends AuthEvent {}
-
-class LogoutRequested extends AuthEvent {}
-
-class ForgotPasswordRequested extends AuthEvent {
-  final String email;
-
-  const ForgotPasswordRequested({required this.email});
-
-  @override
-  List<Object> get props => [email];
-}
-
-class ResetPasswordRequested extends AuthEvent {
-  final String token;
-  final String newPassword;
-
-  const ResetPasswordRequested({
-    required this.token,
-    required this.newPassword,
-  });
-
-  @override
-  List<Object> get props => [token, newPassword];
-}
-
-class RefreshTokenRequested extends AuthEvent {}
-
-class UpdateProfileRequested extends AuthEvent {
-  final Map<String, dynamic> profileData;
-
-  const UpdateProfileRequested({required this.profileData});
-
-  @override
-  List<Object> get props => [profileData];
-}
-
-class ChangePasswordRequested extends AuthEvent {
-  final String currentPassword;
-  final String newPassword;
-
-  const ChangePasswordRequested({
-    required this.currentPassword,
-    required this.newPassword,
-  });
-
-  @override
-  List<Object> get props => [currentPassword, newPassword];
-}
-
-class DeleteAccountRequested extends AuthEvent {
-  final String password;
-
-  const DeleteAccountRequested({required this.password});
-
-  @override
-  List<Object> get props => [password];
-}
-
-class EnableBiometricRequested extends AuthEvent {}
-
-class DisableBiometricRequested extends AuthEvent {}

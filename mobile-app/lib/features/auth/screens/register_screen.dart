@@ -9,7 +9,7 @@ import '../../../shared/constants/app_constants.dart';
 import '../../../core/config/app_config.dart';
 
 class RegisterScreen extends StatefulWidget {
-  const RegisterScreen({Key? key}) : super(key: key);
+  const RegisterScreen({super.key});
 
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
@@ -26,7 +26,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   String _selectedRole = 'patient';
   bool _isLoading = false;
-  bool _obscureConfirmPassword = true;
+  final bool _obscureConfirmPassword = true;
 
   @override
   void dispose() {
@@ -76,8 +76,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
             final error = jsonDecode(response.body);
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content:
-                    Text(error['message'] ?? 'Erreur lors de l\'inscription'),
+                content: Text(
+                  error['message'] ?? 'Erreur lors de l\'inscription',
+                ),
                 backgroundColor: Colors.red,
               ),
             );
@@ -122,23 +123,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
               Text(
                 'Rejoignez E-Santé',
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                  fontWeight: FontWeight.bold,
+                ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
               Text(
                 'Créez votre compte pour accéder à nos services',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Colors.grey.shade600,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(color: Colors.grey.shade600),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 32),
 
               // Role Selection
               DropdownButtonFormField<String>(
-                value: _selectedRole,
+                initialValue: _selectedRole,
                 decoration: const InputDecoration(
                   labelText: 'Rôle',
                   prefixIcon: Icon(Icons.person),
@@ -147,9 +148,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   DropdownMenuItem(value: 'patient', child: Text('Patient')),
                   DropdownMenuItem(value: 'doctor', child: Text('Médecin')),
                   DropdownMenuItem(
-                      value: 'pharmacist', child: Text('Pharmacien')),
+                    value: 'pharmacist',
+                    child: Text('Pharmacien'),
+                  ),
                   DropdownMenuItem(
-                      value: 'lab_technician', child: Text('Labo')),
+                    value: 'lab_technician',
+                    child: Text('Labo'),
+                  ),
                 ],
                 onChanged: (value) {
                   setState(() {

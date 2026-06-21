@@ -37,7 +37,7 @@ interface Activity {
   title: string;
   description: string;
   time: string;
-  icon: any;
+  icon?: any;
   color: string;
 }
 
@@ -58,6 +58,19 @@ export default function DashboardPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    const getActivityIcon = (type: string) => {
+      switch (type) {
+        case 'patient':
+          return Users;
+        case 'appointment':
+          return Calendar;
+        case 'prescription':
+          return FileText;
+        default:
+          return Activity;
+      }
+    };
+
     const fetchDashboardData = async () => {
       try {
         setLoading(true);
@@ -66,8 +79,13 @@ export default function DashboardPage() {
         setStats(statsData);
 
         // Fetch recent activities
-        const activitiesData = await apiClient.get('/analytics/recent-activities');
-        setRecentActivities(activitiesData || []);
+        const activitiesData = await apiClient.get<Activity[]>('/analytics/recent-activities');
+        setRecentActivities(
+          (activitiesData || []).map((activity) => ({
+            ...activity,
+            icon: getActivityIcon(activity.type),
+          })),
+        );
 
         // Fetch upcoming appointments
         const appointmentsData = await apiClient.get('/appointments/today');
@@ -263,7 +281,7 @@ export default function DashboardPage() {
               {recentActivities.map((activity) => (
                 <div key={activity.id} className="flex items-start space-x-3">
                   <div className={`p-2 rounded-lg bg-gray-50 ${activity.color}`}>
-                    <activity.icon className="h-4 w-4" />
+                    {activity.icon ? <activity.icon className="h-4 w-4" /> : <Activity className="h-4 w-4" />}
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-gray-900">
