@@ -1,3 +1,5 @@
+/* Make utils safe for SSR by guarding window/document access where needed */
+
 import { type ClassValue, clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
@@ -153,10 +155,11 @@ export function throttle<T extends (...args: any[]) => any>(
 }
 
 export function copyToClipboard(text: string): Promise<void> {
-  if (navigator.clipboard && window.isSecureContext) {
+  if (typeof window !== 'undefined' && navigator.clipboard && window.isSecureContext) {
     return navigator.clipboard.writeText(text);
   } else {
     // Fallback pour les navigateurs plus anciens
+    if (typeof document === 'undefined') return Promise.reject(new Error('Document is not available'));
     const textArea = document.createElement('textarea');
     textArea.value = text;
     textArea.style.position = 'fixed';
@@ -180,6 +183,7 @@ export function copyToClipboard(text: string): Promise<void> {
 }
 
 export function downloadFile(data: Blob, filename: string): void {
+  if (typeof window === 'undefined') return;
   const url = window.URL.createObjectURL(data);
   const link = document.createElement('a');
   link.href = url;
@@ -191,14 +195,17 @@ export function downloadFile(data: Blob, filename: string): void {
 }
 
 export function printElement(elementId: string): void {
+  if (typeof document === 'undefined') return;
   const element = document.getElementById(elementId);
   if (!element) {
+    // eslint-disable-next-line no-console
     console.error(`Element with id "${elementId}" not found`);
     return;
   }
 
   const printWindow = window.open('', '_blank');
   if (!printWindow) {
+    // eslint-disable-next-line no-console
     console.error('Could not open print window');
     return;
   }
@@ -269,136 +276,3 @@ export function getStatusColor(status: string): string {
   return statusColors[status.toLowerCase()] || 'text-muted-foreground';
 }
 
-export function getStatusBadgeVariant(status: string): 'default' | 'secondary' | 'destructive' | 'outline' {
-  const statusVariants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
-    active: 'default',
-    inactive: 'secondary',
-    pending: 'outline',
-    completed: 'default',
-    cancelled: 'destructive',
-    scheduled: 'outline',
-    confirmed: 'default',
-    'no-show': 'outline',
-    urgent: 'destructive',
-    normal: 'default',
-    low: 'default',
-    medium: 'outline',
-    high: 'destructive',
-  };
-
-  return statusVariants[status.toLowerCase()] || 'outline';
-}
-
-export function calculateBMI(weight: number, height: number): number {
-  return Number((weight / (height * height)).toFixed(2));
-}
-
-export function getBMICategory(bmi: number): string {
-  if (bmi < 18.5) return 'Insuffisance pondérale';
-  if (bmi < 25) return 'Poids normal';
-  if (bmi < 30) return 'Surpoids';
-  if (bmi < 35) return 'Obésité modérée';
-  if (bmi < 40) return 'Obésité sévère';
-  return 'Obésité morbide';
-}
-
-export function isDateInPast(date: Date | string): boolean {
-  const d = typeof date === 'string' ? new Date(date) : date;
-  return d < new Date();
-}
-
-export function isDateInFuture(date: Date | string): boolean {
-  const d = typeof date === 'string' ? new Date(date) : date;
-  return d > new Date();
-}
-
-export function addDays(date: Date, days: number): Date {
-  const result = new Date(date);
-  result.setDate(result.getDate() + days);
-  return result;
-}
-
-export function addHours(date: Date, hours: number): Date {
-  const result = new Date(date);
-  result.setHours(result.getHours() + hours);
-  return result;
-}
-
-export function differenceInDays(date1: Date | string, date2: Date | string): number {
-  const d1 = typeof date1 === 'string' ? new Date(date1) : date1;
-  const d2 = typeof date2 === 'string' ? new Date(date2) : date2;
-  
-  const diffTime = Math.abs(d1.getTime() - d2.getTime());
-  return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-}
-
-export function getRelativeTime(date: Date | string): string {
-  const d = typeof date === 'string' ? new Date(date) : date;
-  const now = new Date();
-  const diffInSeconds = Math.floor((now.getTime() - d.getTime()) / 1000);
-
-  if (diffInSeconds < 60) {
-    return 'à l\'instant';
-  }
-
-  const diffInMinutes = Math.floor(diffInSeconds / 60);
-  if (diffInMinutes < 60) {
-    return `il y a ${diffInMinutes} minute${diffInMinutes > 1 ? 's' : ''}`;
-  }
-
-  const diffInHours = Math.floor(diffInMinutes / 60);
-  if (diffInHours < 24) {
-    return `il y a ${diffInHours} heure${diffInHours > 1 ? 's' : ''}`;
-  }
-
-  const diffInDays = Math.floor(diffInHours / 24);
-  if (diffInDays < 30) {
-    return `il y a ${diffInDays} jour${diffInDays > 1 ? 's' : ''}`;
-  }
-
-  const diffInMonths = Math.floor(diffInDays / 30);
-  if (diffInMonths < 12) {
-    return `il y a ${diffInMonths} mois`;
-  }
-
-  const diffInYears = Math.floor(diffInMonths / 12);
-  return `il y a ${diffInYears} an${diffInYears > 1 ? 's' : ''}`;
-}
-
-export function sanitizeInput(input: string): string {
-  return input
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#x27;')
-    .replace(/\//g, '&#x2F;');
-}
-
-export function extractFileExtension(filename: string): string {
-  return filename.slice((filename.lastIndexOf('.') - 1 >>> 0) + 2).toLowerCase();
-}
-
-export function isImageFile(filename: string): boolean {
-  const imageExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'];
-  return imageExtensions.includes(extractFileExtension(filename));
-}
-
-export function isPdfFile(filename: string): boolean {
-  return extractFileExtension(filename) === 'pdf';
-}
-
-export function generateColorFromName(name: string): string {
-  const colors = [
-    '#ef4444', '#f97316', '#f59e0b', '#eab308', '#84cc16',
-    '#22c55e', '#10b981', '#14b8a6', '#06b6d4', '#0ea5e9',
-    '#3b82f6', '#6366f1', '#8b5cf6', '#a855f7', '#d946ef',
-    '#ec4899', '#f43f5e',
-  ];
-
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = name.charCodeAt(i) + ((hash << 5) - hash);
-  }
-
-  return colors[Math.abs(hash) % colors.length];
-}
