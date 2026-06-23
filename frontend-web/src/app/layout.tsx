@@ -1,7 +1,27 @@
 import type { Metadata } from 'next';
+import { Inter } from 'next/font/google';
 import './globals.css';
 import { Providers } from '@/components/providers';
 import { Toaster } from '@/components/ui/toaster';
+
+const inter = Inter({ subsets: ['latin'] });
+
+// SAFE: validate NEXT_PUBLIC_APP_URL before creating a URL object to avoid throwing during SSR
+const APP_URL: URL = (() => {
+  const candidate = process.env.NEXT_PUBLIC_APP_URL;
+  if (!candidate) return new URL('http://localhost:3000');
+  try {
+    // If candidate misses protocol (e.g. "api.e-sante-niger.ne"), new URL() will throw.
+    // We accept only absolute URLs here.
+    return new URL(candidate);
+  } catch (err) {
+    // fallback to localhost to avoid breaking SSR
+    // Log a warning to help debugging in server logs
+    // eslint-disable-next-line no-console
+    console.warn('Invalid NEXT_PUBLIC_APP_URL, falling back to http://localhost:3000', candidate);
+    return new URL('http://localhost:3000');
+  }
+})();
 
 export const metadata: Metadata = {
   title: {
@@ -26,7 +46,7 @@ export const metadata: Metadata = {
     address: false,
     telephone: false,
   },
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'),
+  metadataBase: APP_URL,
   alternates: {
     canonical: '/',
   },
@@ -89,9 +109,11 @@ export default function RootLayout({
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
         <meta name="theme-color" content="#0ea5e9" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link rel="dns-prefetch" href="//api.e-sante-niger.ne" />
       </head>
-      <body>
+      <body className={inter.className}>
         <Providers>
           {children}
           <Toaster />
