@@ -75,21 +75,32 @@ export default function DashboardPage() {
       try {
         setLoading(true);
         // Fetch stats from API
-        const statsData = await apiClient.get('/analytics/dashboard-stats');
+        const statsResponse = await apiClient.get('/analytics/dashboard-stats');
+        const statsData = statsResponse?.data || statsResponse;
         setStats(statsData);
 
         // Fetch recent activities
-        const activitiesData = await apiClient.get<Activity[]>('/analytics/recent-activities');
+        const activitiesResponse = await apiClient.get('/analytics/recent-activities');
+        const activitiesData: Activity[] = activitiesResponse?.data || activitiesResponse || [];
         setRecentActivities(
-          (activitiesData || []).map((activity) => ({
+          (activitiesData || []).map((activity: Activity) => ({
             ...activity,
             icon: getActivityIcon(activity.type),
           })),
         );
 
         // Fetch upcoming appointments
-        const appointmentsData = await apiClient.get('/appointments/today');
-        setUpcomingAppointments(appointmentsData || []);
+        const appointmentsResponse = await apiClient.get('/appointments/today');
+        const appointmentsData = appointmentsResponse?.data || appointmentsResponse || [];
+        setUpcomingAppointments(
+          appointmentsData.map((appointment: any) => ({
+            id: appointment.id,
+            patient: appointment.patient || appointment.patientName || appointment.patientId || 'Patient',
+            time: appointment.time || appointment.scheduledDate || 'A planifier',
+            type: appointment.type || 'consultation',
+            status: appointment.status || 'scheduled',
+          })),
+        );
       } catch (err) {
         setError('Erreur lors du chargement des données');
         console.error('Dashboard fetch error:', err);

@@ -1,10 +1,7 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
 import './globals.css';
 import { Providers } from '@/components/providers';
 import { Toaster } from '@/components/ui/toaster';
-
-const inter = Inter({ subsets: ['latin'] });
 
 // SAFE: validate NEXT_PUBLIC_APP_URL before creating a URL object to avoid throwing during SSR
 const APP_URL: URL = (() => {
@@ -109,11 +106,9 @@ export default function RootLayout({
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
         <meta name="theme-color" content="#0ea5e9" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link rel="dns-prefetch" href="//api.e-sante-niger.ne" />
       </head>
-      <body className={inter.className}>
+      <body>
         <Providers>
           {children}
           <Toaster />

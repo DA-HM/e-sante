@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from '@/components/auth-provider';
+import { getApi } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -38,8 +39,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 
-// Mock data pour les patients
-const mockPatients = [
+// Donnees de secours affichees uniquement si l'API est indisponible.
+const fallbackPatients = [
   {
     id: '1',
     firstName: 'Aminata',
@@ -114,13 +115,64 @@ const mockPatients = [
 
 export default function PatientsPage() {
   const { user } = useAuth();
+  const [patients, setPatients] = useState(fallbackPatients);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedPatients, setSelectedPatients] = useState<string[]>([]);
   const [filterStatus, setFilterStatus] = useState<'all' | 'active' | 'inactive'>('all');
 
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadPatients() {
+      try {
+        setLoading(true);
+        setError(null);
+        const response: any = await getApi().getPatients(1, 100);
+        const source = response?.data?.items
+          || response?.data?.data
+          || response?.data
+          || response?.items
+          || response?.patients
+          || [];
+
+        if (!cancelled && Array.isArray(source)) {
+          setPatients(source.map((patient: any) => ({
+            id: String(patient.id),
+            firstName: patient.firstName || patient.first_name || '',
+            lastName: patient.lastName || patient.last_name || '',
+            dateOfBirth: patient.dateOfBirth || patient.date_of_birth || patient.birthDate || '',
+            gender: patient.gender || 'OTHER',
+            phone: patient.phone || patient.phoneNumber || '',
+            email: patient.email,
+            bloodType: patient.bloodType || patient.blood_type || 'UNKNOWN',
+            lastVisit: patient.lastVisit || patient.last_visit || patient.updatedAt || patient.createdAt || '',
+            status: patient.status || (patient.isActive === false ? 'inactive' : 'active'),
+            allergies: Array.isArray(patient.allergies) ? patient.allergies : [],
+            chronicDiseases: Array.isArray(patient.chronicDiseases) ? patient.chronicDiseases : [],
+          })));
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setPatients(fallbackPatients);
+          setError("Impossible de charger les patients depuis l'API. Donnees de demonstration affichees.");
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    loadPatients();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const patientsPerPage = 10;
-  const filteredPatients = mockPatients.filter(patient => {
+  const filteredPatients = patients.filter(patient => {
     const matchesSearch = 
       patient.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
       patient.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -239,9 +291,9 @@ export default function PatientsPage() {
             <User className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{mockPatients.length}</div>
+            <div className="text-2xl font-bold">{patients.length}</div>
             <p className="text-xs text-muted-foreground">
-              +{mockPatients.filter(p => p.status === 'active').length} actifs
+              +{patients.filter(p => p.status === 'active').length} actifs
             </p>
           </CardContent>
         </Card>
@@ -287,6 +339,14 @@ export default function PatientsPage() {
       </div>
 
       {/* Filtres et recherche */}
+      {error && (
+        <Card className="mb-6 border-yellow-200 bg-yellow-50">
+          <CardContent className="p-4 text-sm text-yellow-900">
+            {error}
+          </CardContent>
+        </Card>
+      )}
+
       <Card className="mb-6">
         <CardContent className="p-4">
           <div className="flex flex-col md:flex-row gap-4">
@@ -359,7 +419,9 @@ export default function PatientsPage() {
         <CardHeader>
           <CardTitle>Liste des patients</CardTitle>
           <CardDescription>
-            {filteredPatients.length} patient{filteredPatients.length > 1 ? 's' : ''} trouvé{filteredPatients.length > 1 ? 's' : ''}
+            {loading
+              ? 'Chargement des patients...'
+              : `${filteredPatients.length} patient${filteredPatients.length > 1 ? 's' : ''} trouve${filteredPatients.length > 1 ? 's' : ''}`}
           </CardDescription>
         </CardHeader>
         <CardContent>

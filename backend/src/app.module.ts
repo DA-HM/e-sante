@@ -19,9 +19,22 @@ import { CommonModule } from './common/common.module';
 import { LaboratoryModule } from './apps/laboratory/laboratory.module';
 import { NotificationsServiceModule } from './apps/notifications-service/notifications-service.module';
 import { AnalyticsModule } from './apps/analytics/analytics.module';
+import { FunctionalApiModule } from './functional-api/functional-api.module';
 
 // Configuration du logger
 import { createLoggerOptions } from './common/logger';
+
+const isProduction = () => process.env.NODE_ENV === 'production';
+
+const requireInProduction = (name: string, fallback?: string): string => {
+  const value = process.env[name] || fallback;
+
+  if (isProduction() && !process.env[name]) {
+    throw new Error(`Missing required production environment variable: ${name}`);
+  }
+
+  return value;
+};
 
 @Module({
   imports: [
@@ -37,7 +50,7 @@ import { createLoggerOptions } from './common/logger';
             host: process.env.DATABASE_HOST || 'localhost',
             port: parseInt(process.env.DATABASE_PORT, 10) || 5432,
             username: process.env.DATABASE_USER || 'postgres',
-            password: process.env.DATABASE_PASSWORD || 'postgres_dev_password',
+            password: requireInProduction('DATABASE_PASSWORD', 'postgres_dev_password'),
             database: process.env.DATABASE_NAME || 'e_sante_dev',
             entities: [__dirname + '/**/*.entity{.ts,.js}'],
             synchronize: process.env.NODE_ENV === 'development',
@@ -60,9 +73,9 @@ import { createLoggerOptions } from './common/logger';
         })),
         // Configuration JWT
         registerAs('jwt', () => ({
-            secret: process.env.JWT_SECRET,
+            secret: requireInProduction('JWT_SECRET'),
             expiresIn: process.env.JWT_EXPIRES_IN || '15m',
-            refreshSecret: process.env.JWT_REFRESH_SECRET,
+            refreshSecret: requireInProduction('JWT_REFRESH_SECRET'),
             refreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d',
         })),
         // Configuration MFA
@@ -74,7 +87,7 @@ import { createLoggerOptions } from './common/logger';
         })),
         // Configuration NFC
         registerAs('nfc', () => ({
-            encryptionKey: process.env.NFC_ENCRYPTION_KEY || 'your-nfc-encryption-key-32-chars',
+            encryptionKey: requireInProduction('NFC_ENCRYPTION_KEY', 'your-nfc-encryption-key-32-chars'),
             cardIssuer: process.env.NFC_CARD_ISSUER || 'E-Santé Niger',
             dataTTL: parseInt(process.env.NFC_DATA_TTL, 10) || 365 * 24 * 60 * 60, // 1 an
         })),
@@ -100,8 +113,8 @@ import { createLoggerOptions } from './common/logger';
             endPoint: process.env.MINIO_ENDPOINT || 'localhost',
             port: parseInt(process.env.MINIO_PORT, 10) || 9000,
             useSSL: process.env.MINIO_USE_SSL === 'true',
-            accessKey: process.env.MINIO_ACCESS_KEY || 'minioadmin',
-            secretKey: process.env.MINIO_SECRET_KEY || 'minio_dev_password',
+            accessKey: requireInProduction('MINIO_ACCESS_KEY', 'minioadmin'),
+            secretKey: requireInProduction('MINIO_SECRET_KEY', 'minio_dev_password'),
             bucket: process.env.MINIO_BUCKET || 'e-sante-files',
         })),
         // Configuration Firebase
@@ -210,6 +223,7 @@ import { createLoggerOptions } from './common/logger';
     CommonModule,
 
     // Modules d'application
+    FunctionalApiModule,
     AnalyticsModule,
     LaboratoryModule,
     NotificationsServiceModule,
