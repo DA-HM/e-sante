@@ -1,3 +1,4 @@
+// mobile-app/lib/core/services/storage_service.dart
 import 'dart:convert';
 import 'dart:async';
 import 'package:hive/hive.dart';
@@ -19,12 +20,33 @@ class StorageService {
   Box? _cacheBox;
 
   bool _isInitialized = false;
-
   bool get isInitialized => _isInitialized;
 
+  // Ensure only one initialization runs at once
+  Completer<void>? _initCompleter;
+
   static Future<void> initialize() async {
-    await _instance._initialize();
+    await _instance._ensureInitialized();
     Logger.info('StorageService initialized');
+  }
+
+  Future<void> _ensureInitialized() async {
+    if (_isInitialized) return;
+    if (_initCompleter != null) {
+      // Already initializing — wait
+      return _initCompleter!.future;
+    }
+
+    _initCompleter = Completer<void>();
+    try {
+      await _initialize();
+      _initCompleter?.complete();
+    } catch (e) {
+      _initCompleter?.completeError(e);
+      rethrow;
+    } finally {
+      _initCompleter = null;
+    }
   }
 
   Future<void> _initialize() async {
@@ -32,7 +54,7 @@ class StorageService {
       // Initialize SharedPreferences
       _prefs = await SharedPreferences.getInstance();
 
-      // Initialize Hive boxes
+      // Initialize Hive boxes (names kept consistent across methods)
       _userBox = await Hive.openBox('userBox');
       _settingsBox = await Hive.openBox('settingsBox');
       _cacheBox = await Hive.openBox('cacheBox');
@@ -45,8 +67,42 @@ class StorageService {
     }
   }
 
+  String _normalizeBoxName(String boxName) {
+    // Accept both 'user' and 'userBox' style inputs and normalize to actual box names.
+    switch (boxName) {
+      case 'user':
+      case 'userBox':
+        return 'userBox';
+      case 'settings':
+      case 'settingsBox':
+        return 'settingsBox';
+      case 'cache':
+      case 'cacheBox':
+        return 'cacheBox';
+      default:
+        return boxName;
+    }
+  }
+
+  Future<Box> _getBox(String boxName) async {
+    await _ensureInitialized();
+    final normalized = _normalizeBoxName(boxName);
+    switch (normalized) {
+      case 'userBox':
+        return _userBox!;
+      case 'settingsBox':
+        return _settingsBox!;
+      case 'cacheBox':
+        return _cacheBox!;
+      default:
+        // If unknown, open and return
+        return await Hive.openBox(normalized);
+    }
+  }
+
   // Secure Storage Methods (for sensitive data)
   Future<void> setSecureString(String key, String value) async {
+    await _ensureInitialized();
     try {
       await _secureStorage.write(key: key, value: value);
       Logger.logStorageEvent('set_secure', key, success: true);
@@ -58,6 +114,7 @@ class StorageService {
   }
 
   Future<String?> getSecureString(String key) async {
+    await _ensureInitialized();
     try {
       final value = await _secureStorage.read(key: key);
       Logger.logStorageEvent('get_secure', key, success: value != null);
@@ -70,6 +127,7 @@ class StorageService {
   }
 
   Future<void> removeSecure(String key) async {
+    await _ensureInitialized();
     try {
       await _secureStorage.delete(key: key);
       Logger.logStorageEvent('remove_secure', key, success: true);
@@ -80,6 +138,7 @@ class StorageService {
   }
 
   Future<void> clearSecureStorage() async {
+    await _ensureInitialized();
     try {
       await _secureStorage.deleteAll();
       Logger.info('Secure storage cleared');
@@ -90,6 +149,7 @@ class StorageService {
 
   // SharedPreferences Methods (for app settings)
   Future<bool> setBool(String key, bool value) async {
+    await _ensureInitialized();
     try {
       final success = await _prefs?.setBool(key, value) ?? false;
       Logger.logStorageEvent('set_bool', key, success: success);
@@ -102,6 +162,7 @@ class StorageService {
   }
 
   Future<bool?> getBool(String key, {bool? defaultValue}) async {
+    await _ensureInitialized();
     try {
       final value = _prefs?.getBool(key) ?? defaultValue;
       Logger.logStorageEvent('get_bool', key, success: true);
@@ -114,6 +175,7 @@ class StorageService {
   }
 
   Future<bool> setString(String key, String value) async {
+    await _ensureInitialized();
     try {
       final success = await _prefs?.setString(key, value) ?? false;
       Logger.logStorageEvent('set_string', key, success: success);
@@ -126,6 +188,7 @@ class StorageService {
   }
 
   Future<String?> getString(String key, {String? defaultValue}) async {
+    await _ensureInitialized();
     try {
       final value = _prefs?.getString(key) ?? defaultValue;
       Logger.logStorageEvent('get_string', key, success: value != null);
@@ -138,6 +201,7 @@ class StorageService {
   }
 
   Future<bool> setInt(String key, int value) async {
+    await _ensureInitialized();
     try {
       final success = await _prefs?.setInt(key, value) ?? false;
       Logger.logStorageEvent('set_int', key, success: success);
@@ -150,6 +214,7 @@ class StorageService {
   }
 
   Future<int?> getInt(String key, {int? defaultValue}) async {
+    await _ensureInitialized();
     try {
       final value = _prefs?.getInt(key) ?? defaultValue;
       Logger.logStorageEvent('get_int', key, success: true);
@@ -162,6 +227,7 @@ class StorageService {
   }
 
   Future<bool> setDouble(String key, double value) async {
+    await _ensureInitialized();
     try {
       final success = await _prefs?.setDouble(key, value) ?? false;
       Logger.logStorageEvent('set_double', key, success: success);
@@ -174,6 +240,7 @@ class StorageService {
   }
 
   Future<double?> getDouble(String key, {double? defaultValue}) async {
+    await _ensureInitialized();
     try {
       final value = _prefs?.getDouble(key) ?? defaultValue;
       Logger.logStorageEvent('get_double', key, success: true);
@@ -186,6 +253,7 @@ class StorageService {
   }
 
   Future<bool> setStringList(String key, List<String> value) async {
+    await _ensureInitialized();
     try {
       final success = await _prefs?.setStringList(key, value) ?? false;
       Logger.logStorageEvent('set_string_list', key, success: success);
@@ -199,6 +267,7 @@ class StorageService {
 
   Future<List<String>?> getStringList(String key,
       {List<String>? defaultValue}) async {
+    await _ensureInitialized();
     try {
       final value = _prefs?.getStringList(key) ?? defaultValue;
       Logger.logStorageEvent('get_string_list', key, success: value != null);
@@ -211,6 +280,7 @@ class StorageService {
   }
 
   Future<bool> remove(String key) async {
+    await _ensureInitialized();
     try {
       final success = await _prefs?.remove(key) ?? false;
       Logger.logStorageEvent('remove', key, success: success);
@@ -223,6 +293,7 @@ class StorageService {
   }
 
   Future<bool> clear() async {
+    await _ensureInitialized();
     try {
       final success = await _prefs?.clear() ?? false;
       Logger.info('SharedPreferences cleared');
@@ -235,125 +306,54 @@ class StorageService {
 
   // Hive Box Methods (for complex data and caching)
   Future<void> setBoxValue(String boxName, String key, dynamic value) async {
+    final box = await _getBox(boxName);
     try {
-      Box box;
-      switch (boxName) {
-        case 'user':
-          box = _userBox!;
-          break;
-        case 'settings':
-          box = _settingsBox!;
-          break;
-        case 'cache':
-          box = _cacheBox!;
-          break;
-        default:
-          box = await Hive.openBox(boxName);
-      }
-
       await box.put(key, value);
-      Logger.logStorageEvent('set_box', '$boxName.$key', success: true);
+      Logger.logStorageEvent('set_box', '${box.name}.$key', success: true);
     } catch (e) {
       Logger.error('Failed to set box value: $e');
-      Logger.logStorageEvent('set_box', '$boxName.$key', success: false);
+      Logger.logStorageEvent('set_box', '${box.name}.$key', success: false);
       rethrow;
     }
   }
 
   Future<T?> getBoxValue<T>(String boxName, String key) async {
+    final box = await _getBox(boxName);
     try {
-      Box box;
-      switch (boxName) {
-        case 'user':
-          box = _userBox!;
-          break;
-        case 'settings':
-          box = _settingsBox!;
-          break;
-        case 'cache':
-          box = _cacheBox!;
-          break;
-        default:
-          box = await Hive.openBox(boxName);
-      }
-
       final value = box.get(key);
-      Logger.logStorageEvent('get_box', '$boxName.$key',
-          success: value != null);
-      return value;
+      Logger.logStorageEvent('get_box', '${box.name}.$key', success: value != null);
+      return value as T?;
     } catch (e) {
       Logger.error('Failed to get box value: $e');
-      Logger.logStorageEvent('get_box', '$boxName.$key', success: false);
+      Logger.logStorageEvent('get_box', '${box.name}.$key', success: false);
       return null;
     }
   }
 
   Future<void> removeBoxValue(String boxName, String key) async {
+    final box = await _getBox(boxName);
     try {
-      Box box;
-      switch (boxName) {
-        case 'user':
-          box = _userBox!;
-          break;
-        case 'settings':
-          box = _settingsBox!;
-          break;
-        case 'cache':
-          box = _cacheBox!;
-          break;
-        default:
-          box = await Hive.openBox(boxName);
-      }
-
       await box.delete(key);
-      Logger.logStorageEvent('remove_box', '$boxName.$key', success: true);
+      Logger.logStorageEvent('remove_box', '${box.name}.$key', success: true);
     } catch (e) {
       Logger.error('Failed to remove box value: $e');
-      Logger.logStorageEvent('remove_box', '$boxName.$key', success: false);
+      Logger.logStorageEvent('remove_box', '${box.name}.$key', success: false);
     }
   }
 
   Future<void> clearBox(String boxName) async {
+    final box = await _getBox(boxName);
     try {
-      Box box;
-      switch (boxName) {
-        case 'user':
-          box = _userBox!;
-          break;
-        case 'settings':
-          box = _settingsBox!;
-          break;
-        case 'cache':
-          box = _cacheBox!;
-          break;
-        default:
-          box = await Hive.openBox(boxName);
-      }
-
       await box.clear();
-      Logger.info('Box $boxName cleared');
+      Logger.info('Box ${box.name} cleared');
     } catch (e) {
-      Logger.error('Failed to clear box $boxName: $e');
+      Logger.error('Failed to clear box ${box.name}: $e');
     }
   }
 
   Future<List<String>> getBoxKeys(String boxName) async {
+    final box = await _getBox(boxName);
     try {
-      Box box;
-      switch (boxName) {
-        case 'user':
-          box = _userBox!;
-          break;
-        case 'settings':
-          box = _settingsBox!;
-          break;
-        case 'cache':
-          box = _cacheBox!;
-          break;
-        default:
-          box = await Hive.openBox(boxName);
-      }
-
       return box.keys.cast<String>().toList();
     } catch (e) {
       Logger.error('Failed to get box keys: $e');
@@ -362,85 +362,64 @@ class StorageService {
   }
 
   // JSON serialization helpers
-  Future<void> setJson(
-      String boxName, String key, Map<String, dynamic> json) async {
-    try {
-      final jsonString = jsonEncode(json);
-      await setBoxValue(boxName, key, jsonString);
-    } catch (e) {
-      Logger.error('Failed to set JSON: $e');
-      rethrow;
-    }
+  Future<void> setJson(String boxName, String key, Map<String, dynamic> json) async {
+    final jsonString = jsonEncode(json);
+    await setBoxValue(boxName, key, jsonString);
   }
 
   Future<Map<String, dynamic>?> getJson(String boxName, String key) async {
+    final jsonString = await getBoxValue<String>(boxName, key);
+    if (jsonString == null) return null;
     try {
-      final jsonString = await getBoxValue<String>(boxName, key);
-      if (jsonString == null) return null;
-
       return jsonDecode(jsonString) as Map<String, dynamic>;
     } catch (e) {
-      Logger.error('Failed to get JSON: $e');
+      Logger.error('Failed to decode JSON from box $boxName key $key: $e');
       return null;
     }
   }
 
   // Cache management
-  Future<void> setCache(String key, dynamic value,
-      {Duration? expiration}) async {
-    try {
-      final cacheData = {
-        'value': value,
-        'timestamp': DateTime.now().millisecondsSinceEpoch,
-        'expiration': expiration?.inMilliseconds,
-      };
-
-      await setBoxValue('cache', key, cacheData);
-      Logger.logCacheEvent('set', key, size: _calculateSize(value));
-    } catch (e) {
-      Logger.error('Failed to set cache: $e');
-      rethrow;
-    }
+  Future<void> setCache(String key, dynamic value, {Duration? expiration}) async {
+    final cacheData = {
+      'value': value,
+      'timestamp': DateTime.now().millisecondsSinceEpoch,
+      'expiration': expiration?.inMilliseconds,
+    };
+    await setBoxValue('cacheBox', key, cacheData);
+    Logger.logCacheEvent('set', key, size: _calculateSize(value));
   }
 
   Future<T?> getCache<T>(String key) async {
-    try {
-      final cacheData = await getBoxValue<Map>('cache', key);
-      if (cacheData == null) {
-        Logger.logCacheEvent('get', key, hit: false);
-        return null;
-      }
-
-      final timestamp = cacheData['timestamp'] as int;
-      final expiration = cacheData['expiration'] as int?;
-
-      if (expiration != null &&
-          DateTime.now().millisecondsSinceEpoch > expiration) {
-        await removeBoxValue('cache', key);
-        Logger.logCacheEvent('get', key, hit: false);
-        return null;
-      }
-
-      Logger.logCacheEvent('get', key, hit: true);
-      return cacheData['value'] as T?;
-    } catch (e) {
-      Logger.error('Failed to get cache: $e');
+    final cacheData = await getBoxValue<Map>('cacheBox', key);
+    if (cacheData == null) {
       Logger.logCacheEvent('get', key, hit: false);
       return null;
     }
+
+    final timestamp = cacheData['timestamp'] as int;
+    final expiration = cacheData['expiration'] as int?;
+
+    if (expiration != null && DateTime.now().millisecondsSinceEpoch > expiration) {
+      await removeBoxValue('cacheBox', key);
+      Logger.logCacheEvent('get', key, hit: false);
+      return null;
+    }
+
+    Logger.logCacheEvent('get', key, hit: true);
+    return cacheData['value'] as T?;
   }
 
   Future<void> clearExpiredCache() async {
     try {
-      final keys = await getBoxKeys('cache');
+      final keys = await getBoxKeys('cacheBox');
       final now = DateTime.now().millisecondsSinceEpoch;
 
       for (final key in keys) {
-        final cacheData = await getBoxValue<Map>('cache', key);
+        final cacheData = await getBoxValue<Map>('cacheBox', key);
         if (cacheData != null) {
           final expiration = cacheData['expiration'] as int?;
           if (expiration != null && now > expiration) {
-            await removeBoxValue('cache', key);
+            await removeBoxValue('cacheBox', key);
           }
         }
       }
@@ -483,15 +462,15 @@ class StorageService {
   }
 
   Future<void> saveUserData(Map<String, dynamic> userData) async {
-    await setJson('user', AppConfig.userKey, userData);
+    await setJson('userBox', AppConfig.userKey, userData);
   }
 
   Future<Map<String, dynamic>?> getUserData() async {
-    return await getJson('user', AppConfig.userKey);
+    return await getJson('userBox', AppConfig.userKey);
   }
 
   Future<void> clearUserData() async {
-    await removeBoxValue('user', AppConfig.userKey);
+    await removeBoxValue('userBox', AppConfig.userKey);
   }
 
   // Settings helpers
