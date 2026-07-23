@@ -27,8 +27,10 @@ import 'features/lab_results/bloc/lab_result_bloc.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  bool firebaseAvailable = false;
   try {
     await Firebase.initializeApp();
+    firebaseAvailable = true;
   } catch (e) {
     Logger.warning('Firebase initialization skipped: $e');
   }
@@ -39,13 +41,18 @@ void main() async {
   await Hive.openBox('settingsBox');
   await Hive.openBox('cacheBox');
 
-  // Initialize services
-  final notificationService = NotificationService();
+  // Initialize services (create instances and initialize them)
+  final notificationService = NotificationService(firebaseAvailable: firebaseAvailable);
   await notificationService.initialize();
+
   final biometricService = BiometricService();
   await biometricService.initialize();
+
   await StorageService.initialize();
+  final storageService = StorageService();
+
   await ApiService.initialize();
+  final apiService = ApiService();
 
   // Set preferred orientations
   await SystemChrome.setPreferredOrientations([
@@ -65,21 +72,37 @@ void main() async {
 
   Logger.info('Application initialized successfully');
 
-  runApp(const ESanteApp());
+  runApp(ESanteApp(
+    apiService: apiService,
+    notificationService: notificationService,
+    biometricService: biometricService,
+    storageService: storageService,
+  ));
 }
 
 class ESanteApp extends StatelessWidget {
-  const ESanteApp({super.key});
+  final ApiService apiService;
+  final NotificationService notificationService;
+  final BiometricService biometricService;
+  final StorageService storageService;
+
+  const ESanteApp({
+    super.key,
+    required this.apiService,
+    required this.notificationService,
+    required this.biometricService,
+    required this.storageService,
+  });
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
         // Services
-        Provider<ApiService>.value(value: ApiService()),
-        Provider<NotificationService>.value(value: NotificationService()),
-        Provider<BiometricService>.value(value: BiometricService()),
-        Provider<StorageService>.value(value: StorageService()),
+        Provider<ApiService>.value(value: apiService),
+        Provider<NotificationService>.value(value: notificationService),
+        Provider<BiometricService>.value(value: biometricService),
+        Provider<StorageService>.value(value: storageService),
 
         // BLoCs
         BlocProvider<AuthBloc>(
@@ -111,21 +134,18 @@ class ESanteApp extends StatelessWidget {
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        supportedLocales: const [
-          Locale('fr', 'FR'), // French (Niger)
-          Locale('en', 'US'), // English
-        ],
+        supportedLocales: AppConfig.supportedLocales,
 
         // Router configuration
         routerConfig: AppRouter.router,
 
         // Builder for custom error handling and loading indicators
         builder: (context, child) {
+          final mq = MediaQuery.of(context);
+          final clamped = mq.textScaleFactor.clamp(0.85, 1.25);
           return MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              textScaler: TextScaler.linear(1.0), // Prevent text scaling
-            ),
-            child: child!,
+            data: mq.copyWith(textScaleFactor: clamped),
+            child: child ?? const SizedBox.shrink(),
           );
         },
       ),
