@@ -1,3 +1,4 @@
+// mobile-app/lib/core/services/api_service.dart
 import 'dart:convert';
 import 'dart:async';
 import 'dart:io';
@@ -17,9 +18,8 @@ class ApiService {
   late Dio _dio;
   late http.Client _httpClient;
   final StorageService _storageService = StorageService();
-  
-  bool _isInitialized = false;
 
+  bool _isInitialized = false;
   bool get isInitialized => _isInitialized;
 
   static Future<void> initialize() async {
@@ -29,12 +29,12 @@ class ApiService {
 
   Future<void> _initialize() async {
     try {
-      // Initialize Dio
+      // Initialize Dio with milliseconds timeouts (safe across versions)
       _dio = Dio(BaseOptions(
         baseUrl: AppConfig.currentBaseUrl,
-        connectTimeout: AppConfig.connectionTimeout,
-        receiveTimeout: AppConfig.apiTimeout,
-        sendTimeout: AppConfig.apiTimeout,
+        connectTimeout: AppConfig.connectionTimeout.inMilliseconds,
+        receiveTimeout: AppConfig.apiTimeout.inMilliseconds,
+        sendTimeout: AppConfig.apiTimeout.inMilliseconds,
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
@@ -44,10 +44,10 @@ class ApiService {
       // Initialize HTTP client
       _httpClient = http.Client();
 
-      // Add interceptors
-      _dio.interceptors.add(_AuthInterceptor(_storageService));
+      // Add interceptors (Auth interceptor must have access to dio to retry)
       _dio.interceptors.add(_LoggingInterceptor());
       _dio.interceptors.add(_ErrorInterceptor());
+      _dio.interceptors.add(_AuthInterceptor(_storageService, _dio));
 
       _isInitialized = true;
       Logger.info('API services initialized successfully');
@@ -159,7 +159,7 @@ class ApiService {
     try {
       final uri = Uri.parse('${AppConfig.currentBaseUrl}$path');
       final response = await _httpClient.get(uri, headers: headers);
-      
+
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body) as T;
         return ApiResponse<T>.success(data);
@@ -186,7 +186,7 @@ class ApiService {
         headers: headers,
         body: body,
       );
-      
+
       if (response.statusCode == 200 || response.statusCode == 201) {
         final data = jsonDecode(response.body) as T;
         return ApiResponse<T>.success(data);
@@ -236,7 +236,7 @@ class ApiService {
   }) async {
     try {
       final Map<String, dynamic> formDataMap = {};
-      
+
       for (int i = 0; i < files.length; i++) {
         final fileName = files[i].path.split('/').last;
         formDataMap['files[$i]'] = await MultipartFile.fromFile(
@@ -244,7 +244,7 @@ class ApiService {
           filename: fileName,
         );
       }
-      
+
       if (fields != null) {
         formDataMap.addAll(fields);
       }
@@ -288,7 +288,7 @@ class ApiService {
   Future<bool> isConnected() async {
     try {
       final connectivityResult = await Connectivity().checkConnectivity();
-      return !connectivityResult.contains(ConnectivityResult.none);
+      return connectivityResult != ConnectivityResult.none;
     } catch (e) {
       Logger.error('Failed to check connectivity: $e');
       return false;
@@ -342,7 +342,7 @@ class ApiService {
     if (responseData != null && responseData is Map<String, dynamic>) {
       final message = responseData['message'] as String?;
       if (message != null) return message;
-      
+
       final errors = responseData['errors'] as List?;
       if (errors != null && errors.isNotEmpty) {
         return errors.join(', ');
@@ -417,12 +417,13 @@ class ApiResponse<T> {
 
 class _AuthInterceptor extends Interceptor {
   final StorageService _storageService;
+  final Dio _dio;
 
-  _AuthInterceptor(this._storageService);
+  _AuthInterceptor(this._storageService, [Dio? dio]) : _dio = dio ?? Dio();
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    _storageService.getAuthToken().then((token) {
+    _storage_service.getAuthToken().then((token) {
       if (token != null) {
         options.headers['Authorization'] = 'Bearer $token';
       }
@@ -436,9 +437,20 @@ class _AuthInterceptor extends Interceptor {
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
     if (err.response?.statusCode == 401) {
-      _refreshToken().then((success) {
+      _refreshToken().then((success) async {
         if (success) {
-          handler.resolve(err.response!);
+          try {
+            final RequestOptions options = err.requestOptions;
+            final token = await _storage_service.getAuthToken();
+            if (token != null) {
+              options.headers['Authorization'] = 'Bearer $token';
+            }
+            final Response retryResponse = await _dio.fetch(options);
+            handler.resolve(retryResponse);
+          } catch (retryError) {
+            Logger.warning('Retry after token refresh failed: $retryError');
+            handler.next(err);
+          }
         } else {
           handler.next(err);
         }
@@ -453,10 +465,9 @@ class _AuthInterceptor extends Interceptor {
 
   Future<bool> _refreshToken() async {
     try {
-      final refreshToken = await _storageService.getRefreshToken();
+      final refreshToken = await _storage_service.getRefreshToken();
       if (refreshToken == null) return false;
 
-      // Call refresh token endpoint
       final dio = Dio();
       final response = await dio.post(
         '${AppConfig.currentBaseUrl}/auth/refresh',
@@ -466,11 +477,11 @@ class _AuthInterceptor extends Interceptor {
       if (response.statusCode == 200) {
         final newToken = response.data['accessToken'] as String?;
         final newRefreshToken = response.data['refreshToken'] as String?;
-        
+
         if (newToken != null) {
-          await _storageService.saveAuthToken(newToken);
+          await _storage_service.saveAuthToken(newToken);
           if (newRefreshToken != null) {
-            await _storageService.saveRefreshToken(newRefreshToken);
+            await _storage_service.saveRefreshToken(newRefreshToken);
           }
           return true;
         }
@@ -478,7 +489,7 @@ class _AuthInterceptor extends Interceptor {
     } catch (e) {
       Logger.error('Failed to refresh token: $e');
     }
-    
+
     return false;
   }
 }
@@ -518,7 +529,7 @@ class _ErrorInterceptor extends Interceptor {
     if (err.response?.data != null) {
       Logger.error('Error response: ${err.response?.data}');
     }
-    
+
     handler.next(err);
   }
 }
